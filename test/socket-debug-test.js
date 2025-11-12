@@ -16,48 +16,48 @@ const client = net.createConnection({ host: HOST, port: PORT }, () => {
   console.log(`Local: ${client.localAddress}:${client.localPort}`)
   console.log(`Remote: ${client.remoteAddress}:${client.remotePort}\n`)
 
-  // 测试命令 - 扩展的类层次结构（带类型）
+  // 测试命令 - 扩展的类层次结构（带类型和权重）
   const commands = [
     // 1. 创建基础类层次
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Object' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Object', type: 'component' }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Animal' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Animal', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Animal', parent: 'Object' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Animal', parent: 'Object', weight: 1 }},
     
-    // 2. 创建动物子类
+    // 2. 创建动物子类（不同权重）
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Mammal' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Mammal', parent: 'Animal' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Mammal', parent: 'Animal', weight: 2 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Bird' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Bird', parent: 'Animal' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Bird', parent: 'Animal', weight: 2 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Fish' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Fish', parent: 'Animal' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Fish', parent: 'Animal', weight: 2 }},
     
-    // 3. 创建哺乳动物子类
+    // 3. 创建哺乳动物子类（权重3）
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Dog' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Dog', parent: 'Mammal' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Dog', parent: 'Mammal', weight: 3 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Cat' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Cat', parent: 'Mammal' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Cat', parent: 'Mammal', weight: 3 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Horse' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Horse', parent: 'Mammal' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Horse', parent: 'Mammal', weight: 3 }},
     
-    // 4. 创建鸟类子类
+    // 4. 创建鸟类子类（权重3）
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Eagle' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Eagle', parent: 'Bird' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Eagle', parent: 'Bird', weight: 3 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Penguin' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Penguin', parent: 'Bird' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Penguin', parent: 'Bird', weight: 3 }},
     
-    // 5. 添加扩展
-    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Dog', extension: 'Barking', type: 'data' }},
-    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Cat', extension: 'Meowing', type: 'data' }},
-    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Eagle', extension: 'Flying', type: 'code' }},
-    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Horse', extension: 'Running', type: 'cache' }},
+    // 5. 添加扩展（不同权重）
+    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Dog', extension: 'Barking', type: 'data', weight: 1 }},
+    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Cat', extension: 'Meowing', type: 'data', weight: 2 }},
+    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Eagle', extension: 'Flying', type: 'code', weight: 4 }},
+    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Horse', extension: 'Running', type: 'cache', weight: 3 }},
     
-    // 6. 添加接口
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Dog', interface: 'IPet', type: 'tie' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Cat', interface: 'IPet', type: 'tie' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Eagle', interface: 'IWild', type: 'boa' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Horse', interface: 'IFarm', type: 'tie-chain' }},
+    // 6. 添加接口（不同权重）
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Dog', interface: 'IPet', type: 'tie', weight: 5 }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Cat', interface: 'IPet', type: 'tie', weight: 5 }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Eagle', interface: 'IWild', type: 'boa', weight: 4 }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Horse', interface: 'IFarm', type: 'tie-chain', weight: 3 }},
     
     // 7. 查询测试
     { framework: 'System', command: 'query:start-query', payload: {}},

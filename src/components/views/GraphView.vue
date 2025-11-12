@@ -89,37 +89,16 @@
       </div>
     </div>
 
-    <!-- 底部命令面板 -->
+    <!-- 底部命令终端 -->
     <div v-if="showCommandPanel" class="bottom-command-panel">
-      <div class="command-panel-header">
-        <span class="panel-title">命令面板</span>
-        <button @click="showCommandPanel = false" class="panel-close-btn">✕</button>
-      </div>
-      <div class="command-panel-content">
-        <div class="command-input-area">
-          <span class="prompt">></span>
-          <input
-            ref="commandInputRef"
-            v-model="currentCommand"
-            type="text"
-            class="command-input"
-            placeholder="输入命令（help 查看帮助）"
-            @keydown.enter="executeCurrentCommand"
-            @keydown.up="navigateHistory(-1)"
-            @keydown.down="navigateHistory(1)"
-          />
-        </div>
-        <div class="command-output-area" ref="commandOutputRef">
-          <div
-            v-for="(line, index) in commandOutput"
-            :key="index"
-            :class="['output-line', line.type]"
-          >
-            <span v-if="line.type === 'command'" class="prompt">></span>
-            <span class="output-text">{{ line.text }}</span>
-          </div>
-        </div>
-      </div>
+      <XTerminal
+        ref="terminalRef"
+        :visible="showCommandPanel"
+        title="图形命令终端"
+        prompt="graph> "
+        @execute="executeCommand"
+        @close="showCommandPanel = false"
+      />
     </div>
 
     <!-- 边样式设置面板 -->
@@ -242,7 +221,7 @@ import dagre from 'cytoscape-dagre'
 import cola from 'cytoscape-cola'
 import { useGraphSocket } from './useGraphSocket'
 import GraphTooltip from './GraphTooltip.vue'
-import CommandPalette from '../common/CommandPalette.vue'
+import XTerminal from '../common/XTerminal.vue'
 import { CommandExecutor } from '@/utils/commandExecutor'
 
 // 注册布局插件
@@ -297,14 +276,9 @@ const tooltip = ref({
 
 let tooltipHideTimer: any = null
 
-// 命令面板
+// 命令终端
 const showCommandPanel = ref(false)
-const currentCommand = ref('')
-const commandOutput = ref<Array<{ text: string; type: 'command' | 'success' | 'error' | 'info' }>>([])
-const commandInputRef = ref<HTMLInputElement | null>(null)
-const commandOutputRef = ref<HTMLElement | null>(null)
-const commandHistory = ref<string[]>([])
-const commandHistoryIndex = ref(-1)
+const terminalRef = ref<InstanceType<typeof XTerminal> | null>(null)
 let commandExecutor: CommandExecutor | null = null
 
 // 边样式配置
@@ -403,15 +377,16 @@ function initCytoscape() {
           'opacity': 'data(opacity)',
           'label': 'data(label)',
           'font-size': 12,
+          'font-weight': 'bold',
           'text-rotation': 'autorotate',
           'text-margin-y': -10,
-          'color': '#5f6368',
+          'color': 'data(labelColor)',  // 使用权重颜色
           'text-background-color': '#fff',
           'text-background-opacity': 0.9,
-          'text-background-padding': '3px',
+          'text-background-padding': '4px',
           'text-border-width': 1,
-          'text-border-color': '#e3e5e7',
-          'text-border-opacity': 1
+          'text-border-color': 'data(labelColor)',  // 边框也使用权重颜色
+          'text-border-opacity': 0.8
         } as any
       },
       // 高亮边
@@ -1022,58 +997,18 @@ function clearGraph() {
   updateStats()
 }
 
-// 执行当前命令
-function executeCurrentCommand() {
-  const cmd = currentCommand.value.trim()
-  if (!cmd || !commandExecutor) return
-  
-  // 添加到输出
-  commandOutput.value.push({
-    text: cmd,
-    type: 'command'
-  })
-  
-  // 添加到历史
-  if (commandHistory.value[commandHistory.value.length - 1] !== cmd) {
-    commandHistory.value.push(cmd)
-  }
-  commandHistoryIndex.value = commandHistory.value.length
+// 执行命令
+function executeCommand(command: string) {
+  if (!commandExecutor || !terminalRef.value) return
   
   // 执行命令
-  const result = commandExecutor.execute(cmd)
+  const result = commandExecutor.execute(command)
   
-  // 添加结果到输出
-  commandOutput.value.push({
-    text: result.message,
-    type: result.success ? 'success' : 'error'
-  })
-  
-  // 清空输入
-  currentCommand.value = ''
-  
-  // 滚动到底部
-  nextTick(() => {
-    if (commandOutputRef.value) {
-      commandOutputRef.value.scrollTop = commandOutputRef.value.scrollHeight
-    }
-  })
-}
-
-// 导航历史命令
-function navigateHistory(direction: number) {
-  if (commandHistory.value.length === 0) return
-  
-  commandHistoryIndex.value += direction
-  
-  if (commandHistoryIndex.value < 0) {
-    commandHistoryIndex.value = 0
-  } else if (commandHistoryIndex.value >= commandHistory.value.length) {
-    commandHistoryIndex.value = commandHistory.value.length
-    currentCommand.value = ''
-    return
-  }
-  
-  currentCommand.value = commandHistory.value[commandHistoryIndex.value] || ''
+  // 输出结果到终端
+  terminalRef.value.writeOutput(
+    result.message,
+    result.success ? 'success' : 'error'
+  )
 }
 
 // 强制重新渲染所有边的样式
@@ -1209,6 +1144,39 @@ function applyToSelectedEdge() {
   } as any)
 }
 
+// 根据类型获取颜色
+function getColorByType(type: string): string {
+  const colorMap: Record<string, string> = {
+    'unknown': '#999999',           // 灰色
+    'component': '#4A90E2',         // 蓝色
+    'interface': '#50C878',         // 绿色
+    'tie': '#9C27B0',               // 紫色
+    'boa': '#E91E63',               // 粉红色
+    'data-extension': '#FF9800',    // 橙色（扩展类型）
+    'code-extension': '#FFA726',    // 浅橙色（扩展类型）
+    'transient-extension': '#FFB74D', // 更浅橙色（扩展类型）
+    'cache-extension': '#FFCC80'    // 最浅橙色（扩展类型）
+  }
+  return colorMap[type] || colorMap['unknown']
+}
+
+// 根据权重获取标签颜色
+function getLabelColorByWeight(weight: number): string {
+  const colorMap: Record<number, string> = {
+    1: '#2196F3',   // 蓝色 - 权重1
+    2: '#4CAF50',   // 绿色 - 权重2
+    3: '#FF9800',   // 橙色 - 权重3
+    4: '#F44336',   // 红色 - 权重4
+    5: '#9C27B0',   // 紫色 - 权重5
+    6: '#00BCD4',   // 青色 - 权重6
+    7: '#FFEB3B',   // 黄色 - 权重7
+    8: '#E91E63',   // 粉红 - 权重8
+    9: '#795548',   // 棕色 - 权重9
+    10: '#607D8B'   // 蓝灰 - 权重10
+  }
+  return colorMap[weight] || '#666666'  // 默认灰色
+}
+
 // 添加节点
 function addNode(id: string, label: string, color: string = '#4CAF50') {
   if (!cy) return
@@ -1238,6 +1206,7 @@ function addEdge(
     curveStyle?: string
     lineStyle?: string
     opacity?: number
+    weight?: number
   }
 ) {
   if (!cy) return
@@ -1249,11 +1218,16 @@ function addEdge(
   }
 
   // 合并默认样式和自定义样式
+  const weight = options?.weight || 1
+  const labelColor = getLabelColorByWeight(weight)  // 根据权重获取标签颜色
   const edgeData = {
     id,
     source,
     target,
     label,
+    edgeType: label,  // 保存边类型
+    weight,  // 保存权重
+    labelColor,  // 标签颜色
     color: options?.color || '#666',
     width: options?.width || 3,
     arrowShape: options?.arrowShape || 'triangle',
@@ -1380,6 +1354,54 @@ onMounted(() => {
     eventBus
   })
   
+  // 监听命令执行器的事件
+  eventBus.on('debugger:createVertex', (data: { name: string; type: string }) => {
+    console.log('Creating vertex:', data)
+    addNode(data.name, data.name, getColorByType(data.type))
+  })
+  
+  eventBus.on('debugger:deleteVertex', (data: { name: string }) => {
+    console.log('Deleting vertex:', data)
+    if (!cy) return
+    const node = cy.getElementById(data.name)
+    if (node.length > 0) {
+      node.remove()
+      updateStats()
+    }
+  })
+  
+  eventBus.on('debugger:createEdge', (data: { source: string; target: string; edgeType: string; weight?: number }) => {
+    console.log('Creating edge:', data)
+    const weight = data.weight || 1
+    addEdge(
+      `${data.source}-${data.target}`,
+      data.source,
+      data.target,
+      data.edgeType,
+      {
+        width: weight * 2,  // 权重影响线宽
+        weight: weight
+      }
+    )
+  })
+  
+  eventBus.on('debugger:deleteEdge', (data: { source: string; target: string }) => {
+    console.log('Deleting edge:', data)
+    if (!cy) return
+    const edge = cy.edges().filter((e: any) =>
+      e.data('source') === data.source && e.data('target') === data.target
+    )
+    if (edge.length > 0) {
+      edge.remove()
+      updateStats()
+    }
+  })
+  
+  eventBus.on('debugger:clear', () => {
+    console.log('Clearing graph')
+    clearGraph()
+  })
+  
   // 键盘快捷键：Ctrl+` 切换命令面板
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey && e.key === '`') {
@@ -1387,7 +1409,7 @@ onMounted(() => {
       showCommandPanel.value = !showCommandPanel.value
       if (showCommandPanel.value) {
         nextTick(() => {
-          commandInputRef.value?.focus()
+          terminalRef.value?.focus()
         })
       }
     }
@@ -1495,6 +1517,15 @@ onMounted(() => {
   // 监听边渲染刷新事件
   eventBus.on('graph:refreshEdges', () => {
     forceRerender()
+  })
+  
+  // 监听自动布局事件
+  eventBus.on('graph:autoLayout', () => {
+    // 只在自动布局开启时执行
+    if (socketAutoLayout.value && cy && cy.nodes().length > 0) {
+      console.log('Triggering auto layout...')
+      runSocketLayout()
+    }
   })
 })
 
@@ -1858,19 +1889,16 @@ defineExpose({
   margin-left: 4px;
 }
 
-/* 底部命令面板 */
+/* 底部命令终端 */
 .bottom-command-panel {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 250px;
-  background: #1e1e1e;
-  border-top: 1px solid #333;
-  display: flex;
-  flex-direction: column;
+  height: 350px;
   z-index: 100;
   animation: slideUp 0.2s ease;
+  padding: 8px;
 }
 
 @keyframes slideUp {
@@ -1880,136 +1908,5 @@ defineExpose({
   to {
     transform: translateY(0);
   }
-}
-
-.command-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  background: #252526;
-  border-bottom: 1px solid #333;
-}
-
-.panel-title {
-  color: #e0e0e0;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.panel-close-btn {
-  background: none;
-  border: none;
-  color: #888;
-  font-size: 18px;
-  cursor: pointer;
-  padding: 0;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 3px;
-  transition: all 0.2s;
-}
-
-.panel-close-btn:hover {
-  background: #333;
-  color: #fff;
-}
-
-.command-panel-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.command-input-area {
-  display: flex;
-  align-items: center;
-  padding: 8px 12px;
-  border-bottom: 1px solid #333;
-}
-
-.command-input-area .prompt {
-  color: #4a9eff;
-  margin-right: 8px;
-  font-family: 'Consolas', 'Monaco', monospace;
-  font-weight: bold;
-}
-
-.command-input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: #e0e0e0;
-  font-size: 13px;
-  font-family: 'Consolas', 'Monaco', monospace;
-}
-
-.command-input::placeholder {
-  color: #666;
-}
-
-.command-output-area {
-  flex: 1;
-  overflow-y: auto;
-  padding: 8px 12px;
-  font-family: 'Consolas', 'Monaco', monospace;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.output-line {
-  margin-bottom: 4px;
-  display: flex;
-  align-items: flex-start;
-}
-
-.output-line.command {
-  color: #4a9eff;
-}
-
-.output-line.success {
-  color: #4ec9b0;
-}
-
-.output-line.error {
-  color: #f48771;
-}
-
-.output-line.info {
-  color: #d4d4d4;
-}
-
-.output-line .prompt {
-  color: #4a9eff;
-  margin-right: 8px;
-  font-weight: bold;
-}
-
-.output-text {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-/* 滚动条样式 */
-.command-output-area::-webkit-scrollbar {
-  width: 8px;
-}
-
-.command-output-area::-webkit-scrollbar-track {
-  background: #1e1e1e;
-}
-
-.command-output-area::-webkit-scrollbar-thumb {
-  background: #444;
-  border-radius: 4px;
-}
-
-.command-output-area::-webkit-scrollbar-thumb:hover {
-  background: #555;
 }
 </style>

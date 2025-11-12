@@ -13,8 +13,8 @@ export interface CommandContext {
 
 export class CommandExecutor {
   private context: CommandContext
-  private readonly validNodeTypes = ['class', 'interface', 'enum', 'function', 'variable', 'default']
-  private readonly validEdgeTypes = ['association', 'inheritance', 'dependency', 'implementation', 'composition', 'aggregation']
+  private readonly validNodeTypes = ['unknown', 'component', 'interface', 'tie', 'boa', 'data-extension', 'code-extension', 'transient-extension', 'cache-extension']
+  private readonly validEdgeTypes = ['inheritance', 'extension', 'implementation']
 
   constructor(context: CommandContext) {
     this.context = context
@@ -72,20 +72,20 @@ export class CommandExecutor {
 可用命令：
 
 节点操作：
-  create <name> [type]        创建节点
-  delete <name>               删除节点
-  select <name>               选择节点
-  focus <name>                聚焦到节点
-  set type <name> <type>      设置节点类型
+  create <name> [type]              创建节点（默认类型: unknown）
+  delete <name>                     删除节点
+  select <name>                     选择节点
+  focus <name>                      聚焦到节点
+  set type <name> <type>            设置节点类型
 
 边操作：
-  connect <from> <to> [type]  创建边
-  delete edge <from> <to>     删除边
+  connect <from> <to> [type] [weight]  创建边（默认权重: 1）
+  delete edge <from> <to>              删除边
 
 图操作：
-  clear                       清空图
-  list [nodes|edges]          列出所有元素
-  export                      导出历史记录为命令
+  clear                             清空图
+  list [nodes|edges]                列出所有元素
+  export                            导出历史记录为命令
 
 有效节点类型：
   ${this.validNodeTypes.join(', ')}
@@ -94,12 +94,12 @@ export class CommandExecutor {
   ${this.validEdgeTypes.join(', ')}
 
 示例：
-  create MyClass class
-  connect MyClass BaseClass inheritance
-  set type MyClass interface
-  select MyClass
-  focus MyClass
-  delete MyClass
+  create MyComponent                    # 创建节点，类型默认为 unknown
+  create MyComp component               # 创建组件类型节点
+  connect A B inheritance               # 创建继承边，权重默认为 1
+  connect A B extension 2.5             # 创建扩展边，权重为 2.5
+  set type MyComp interface             # 修改节点类型
+  delete MyComp                         # 删除节点
 `
     return {
       success: true,
@@ -116,7 +116,7 @@ export class CommandExecutor {
     }
 
     const name = args[0]
-    const type = args[1] || 'class'
+    const type = args[1] || 'unknown'  // 默认为 unknown
 
     // 验证节点类型
     if (!this.validNodeTypes.includes(type)) {
@@ -127,6 +127,11 @@ export class CommandExecutor {
     }
 
     this.context.eventBus?.emit('debugger:createVertex', { name, type })
+
+    // 触发自动布局
+    setTimeout(() => {
+      this.context.eventBus?.emit('graph:autoLayout')
+    }, 100)
 
     return {
       success: true,
@@ -162,6 +167,11 @@ export class CommandExecutor {
       
       this.context.eventBus?.emit('debugger:deleteVertex', { name })
 
+      // 触发自动布局
+      setTimeout(() => {
+        this.context.eventBus?.emit('graph:autoLayout')
+      }, 100)
+
       return {
         success: true,
         message: `已删除节点: ${name}`
@@ -173,13 +183,14 @@ export class CommandExecutor {
     if (args.length < 2) {
       return {
         success: false,
-        message: '用法: connect <from> <to> [type]'
+        message: '用法: connect <from> <to> [type] [weight]'
       }
     }
 
     const source = args[0]
     const target = args[1]
-    const edgeType = args[2] || 'association'
+    const edgeType = args[2] || 'inheritance'
+    const weight = args[3] ? parseInt(args[3]) : 1  // 默认权重为 1，必须是整数
 
     // 验证边类型
     if (!this.validEdgeTypes.includes(edgeType)) {
@@ -189,20 +200,30 @@ export class CommandExecutor {
       }
     }
 
+    // 验证权重（必须是正整数）
+    if (isNaN(weight) || weight <= 0 || !Number.isInteger(weight)) {
+      return {
+        success: false,
+        message: `无效的权重: ${args[3]}。权重必须是正整数。`
+      }
+    }
+
     this.context.eventBus?.emit('debugger:createEdge', {
       source,
       target,
-      edgeType
+      edgeType,
+      weight
     })
 
-    // 触发边渲染刷新
+    // 触发边渲染刷新和自动布局
     setTimeout(() => {
       this.context.eventBus?.emit('graph:refreshEdges')
+      this.context.eventBus?.emit('graph:autoLayout')
     }, 100)
 
     return {
       success: true,
-      message: `已创建边: ${source} -> ${target} (${edgeType})`
+      message: `已创建边: ${source} -> ${target} (${edgeType}, 权重: ${weight})`
     }
   }
 
@@ -359,16 +380,19 @@ export class CommandExecutor {
 
     // 更新节点类型
     const colorMap: Record<string, string> = {
-      'class': '#4A90E2',
-      'interface': '#50C878',
-      'enum': '#F5A623',
-      'function': '#BD10E0',
-      'variable': '#7ED321',
-      'default': '#9013FE'
+      'unknown': '#999999',           // 灰色
+      'component': '#4A90E2',         // 蓝色
+      'interface': '#50C878',         // 绿色
+      'tie': '#9C27B0',               // 紫色
+      'boa': '#E91E63',               // 粉红色
+      'data-extension': '#FF9800',    // 橙色（扩展类型）
+      'code-extension': '#FFA726',    // 浅橙色（扩展类型）
+      'transient-extension': '#FFB74D', // 更浅橙色（扩展类型）
+      'cache-extension': '#FFCC80'    // 最浅橙色（扩展类型）
     }
 
     node.data('type', value)
-    node.data('color', colorMap[value] || colorMap['default'])
+    node.data('color', colorMap[value] || colorMap['unknown'])
 
     this.context.eventBus?.emit('graph:nodeTypeChanged', { name, type: value })
 

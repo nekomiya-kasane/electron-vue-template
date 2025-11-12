@@ -37,9 +37,9 @@ export class GraphMessageHandler {
     'tie': '#00BCD4',               // 青色
     'boa': '#3F51B5',               // 靛蓝
     'data-extension': '#4CAF50',    // 绿色
-    'code-extension': '#25802aff',    // 深绿
-    'transient-extension': '#35f43eff', // 浅绿
-    'cache-extension': '#bbf5beff'    // 更浅绿
+    'code-extension': '#25802A',    // 深绿
+    'transient-extension': '#35F43E', // 浅绿
+    'cache-extension': '#BBF5BE'    // 更浅绿
   }
 
   // 边类型样式配置
@@ -252,12 +252,31 @@ export class GraphMessageHandler {
   }
 
   /**
+   * 根据权重获取标签颜色
+   */
+  private getLabelColorByWeight(weight: number): string {
+    const colorMap: Record<number, string> = {
+      1: '#2196F3',   // 蓝色
+      2: '#4CAF50',   // 绿色
+      3: '#FF9800',   // 橙色
+      4: '#F44336',   // 红色
+      5: '#9C27B0',   // 紫色
+      6: '#00BCD4',   // 青色
+      7: '#FFEB3B',   // 黄色
+      8: '#E91E63',   // 粉红
+      9: '#795548',   // 棕色
+      10: '#607D8B'   // 蓝灰
+    }
+    return colorMap[weight] || '#666666'
+  }
+
+  /**
    * 设置父节点（继承关系）
    */
-  private handleSetParent(payload: { name: string; parent: string }): void {
+  private handleSetParent(payload: { name: string; parent: string; weight?: number }): void {
     if (!this.cy) return
 
-    const { name, parent } = payload
+    const { name, parent, weight = 1 } = payload
 
     // 删除现有的继承边
     this.cy.edges(`[source = "${name}"][edgeType = "inheritance"]`).remove()
@@ -275,14 +294,17 @@ export class GraphMessageHandler {
     const edgeId = `${name}-inherits-${parent}`
     if (this.cy.$id(edgeId).length === 0) {
       const style = this.edgeStyles.inheritance
+      const labelColor = this.getLabelColorByWeight(weight)
       const edgeData = {
         id: edgeId,
         source: name,
         target: parent,
         edgeType: 'inheritance',
         label: 'inherits',
+        weight: weight,
+        labelColor: labelColor,
         color: style.color || '#4A90E2',
-        width: style.width || 2,
+        width: (style.width || 2) * weight,
         lineStyle: style.lineType || 'solid',
         arrowShape: 'triangle',
         curveStyle: 'bezier',
@@ -298,16 +320,21 @@ export class GraphMessageHandler {
       
       // 触发事件，通知侧边栏
       pluginManager.getEventBus().emit('graph:edgeAdded', edgeData)
+      
+      // 触发自动布局
+      setTimeout(() => {
+        pluginManager.getEventBus().emit('graph:autoLayout')
+      }, 100)
     }
   }
 
   /**
    * 添加扩展（type 可选，如果没有提供则使用 extension 节点的类型）
    */
-  private handleAddExtension(payload: { name: string; extension: string; type?: string }): void {
+  private handleAddExtension(payload: { name: string; extension: string; type?: string; weight?: number }): void {
     if (!this.cy) return
 
-    const { name, extension } = payload
+    const { name, extension, weight = 1 } = payload
     let { type } = payload
 
     // 确保节点存在
@@ -340,6 +367,7 @@ export class GraphMessageHandler {
     // 获取样式
     const style = this.edgeStyles.extension[type as keyof typeof this.edgeStyles.extension] || 
                   this.edgeStyles.extension.data
+    const labelColor = this.getLabelColorByWeight(weight)
 
     const edgeData = {
       id: edgeId,
@@ -348,8 +376,10 @@ export class GraphMessageHandler {
       edgeType: 'extension',
       extensionType: type,
       label: `ext:${type}`,
+      weight: weight,
+      labelColor: labelColor,
       color: style.color || '#50C878',
-      width: style.width || 2,
+      width: (style.width || 2) * weight,
       lineStyle: style.lineType || 'dashed',
       arrowShape: 'vee',
       curveStyle: 'bezier',
@@ -365,6 +395,11 @@ export class GraphMessageHandler {
     
     // 触发事件，通知侧边栏
     pluginManager.getEventBus().emit('graph:edgeAdded', edgeData)
+    
+    // 触发自动布局
+    setTimeout(() => {
+      pluginManager.getEventBus().emit('graph:autoLayout')
+    }, 100)
   }
 
   /**
@@ -384,10 +419,10 @@ export class GraphMessageHandler {
   /**
    * 添加接口实现
    */
-  private handleAddInterface(payload: { name: string; interface: string; type: string }): void {
+  private handleAddInterface(payload: { name: string; interface: string; type: string; weight?: number }): void {
     if (!this.cy) return
 
-    const { name, interface: iface, type } = payload
+    const { name, interface: iface, type, weight = 1 } = payload
 
     // 确保节点存在
     this.ensureNodeExists(name)
@@ -403,6 +438,7 @@ export class GraphMessageHandler {
     // 获取样式
     const style = this.edgeStyles.implementation[type as keyof typeof this.edgeStyles.implementation] || 
                   this.edgeStyles.implementation.tie
+    const labelColor = this.getLabelColorByWeight(weight)
 
     const edgeData = {
       id: edgeId,
@@ -411,8 +447,10 @@ export class GraphMessageHandler {
       edgeType: 'implementation',
       implementationType: type,
       label: `impl:${type}`,
+      weight: weight,
+      labelColor: labelColor,
       color: style.color || '#00CED1',
-      width: style.width || 2,
+      width: (style.width || 2) * weight,
       lineStyle: style.lineType || 'dotted',
       arrowShape: 'diamond',
       curveStyle: 'bezier',
@@ -428,6 +466,11 @@ export class GraphMessageHandler {
     
     // 触发事件，通知侧边栏
     pluginManager.getEventBus().emit('graph:edgeAdded', edgeData)
+    
+    // 触发自动布局
+    setTimeout(() => {
+      pluginManager.getEventBus().emit('graph:autoLayout')
+    }, 100)
   }
 
   /**

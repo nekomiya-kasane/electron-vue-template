@@ -27,11 +27,11 @@ const client = net.createConnection({ host: HOST, port: PORT }, () => {
     
     { framework: 'System', command: 'meta-class:create', payload: { name: 'ISerializable' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'ISerializable', type: 'interface' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'ISerializable', parent: 'IBase' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'ISerializable', parent: 'IBase', weight: 1 }},
     
     { framework: 'System', command: 'meta-class:create', payload: { name: 'IComparable' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'IComparable', type: 'interface' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'IComparable', parent: 'IBase' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'IComparable', parent: 'IBase', weight: 1 }},
     
     // 2. 创建扩展节点
     { framework: 'System', command: 'meta-class:create', payload: { name: 'DataExt1' }},
@@ -51,100 +51,100 @@ const client = net.createConnection({ host: HOST, port: PORT }, () => {
     // 3. 创建动物基类
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Animal' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Animal', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Animal', parent: 'Object' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Animal', interface: 'ISerializable', type: 'tie' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Animal', parent: 'Object', weight: 1 }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Animal', interface: 'ISerializable', type: 'tie', weight: 2 }},
     
     // 4. 创建哺乳动物
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Mammal' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Mammal', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Mammal', parent: 'Animal' }},
-    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Mammal', extension: 'DataExt1' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Mammal', parent: 'Animal', weight: 2 }},
+    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Mammal', extension: 'DataExt1', weight: 1 }},
     
     // 5. 创建狗
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Dog' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Dog', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Dog', parent: 'Mammal' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Dog', parent: 'Mammal', weight: 3 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'BarkingExt' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'BarkingExt', type: 'code-extension' }},
-    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Dog', extension: 'BarkingExt' }},
+    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Dog', extension: 'BarkingExt', weight: 2 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'IPet' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'IPet', type: 'interface' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Dog', interface: 'IPet', type: 'tie' }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Dog', interface: 'IPet', type: 'tie', weight: 4 }},
     
     // 6. 创建猫
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Cat' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Cat', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Cat', parent: 'Mammal' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Cat', parent: 'Mammal', weight: 3 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'MeowingExt' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'MeowingExt', type: 'code-extension' }},
-    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Cat', extension: 'MeowingExt' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Cat', interface: 'IPet', type: 'tie' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Cat', interface: 'IComparable', type: 'boa' }},
+    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Cat', extension: 'MeowingExt', weight: 2 }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Cat', interface: 'IPet', type: 'tie', weight: 4 }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Cat', interface: 'IComparable', type: 'boa', weight: 3 }},
     
     // 7. 创建马
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Horse' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Horse', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Horse', parent: 'Mammal' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Horse', parent: 'Mammal', weight: 3 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'RunningExt' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'RunningExt', type: 'cache-extension' }},
-    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Horse', extension: 'RunningExt' }},
+    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Horse', extension: 'RunningExt', weight: 2 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'IFarm' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'IFarm', type: 'interface' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Horse', interface: 'IFarm', type: 'tie-chain' }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Horse', interface: 'IFarm', type: 'tie-chain', weight: 3 }},
     
     // ========== 第三部分：鸟类层次 (20 commands) ==========
     
     // 8. 创建鸟类
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Bird' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Bird', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Bird', parent: 'Animal' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Bird', parent: 'Animal', weight: 2 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'IFlyable' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'IFlyable', type: 'interface' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Bird', interface: 'IFlyable', type: 'tie' }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Bird', interface: 'IFlyable', type: 'tie', weight: 2 }},
     
     // 9. 创建老鹰
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Eagle' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Eagle', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Eagle', parent: 'Bird' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Eagle', parent: 'Bird', weight: 3 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'HuntingExt' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'HuntingExt', type: 'code-extension' }},
-    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Eagle', extension: 'HuntingExt' }},
+    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Eagle', extension: 'HuntingExt', weight: 3 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'IWild' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'IWild', type: 'interface' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Eagle', interface: 'IWild', type: 'boa' }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Eagle', interface: 'IWild', type: 'boa', weight: 5 }},
     
     // 10. 创建企鹅
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Penguin' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Penguin', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Penguin', parent: 'Bird' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Penguin', parent: 'Bird', weight: 3 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'SwimmingExt' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'SwimmingExt', type: 'transient-extension' }},
-    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Penguin', extension: 'SwimmingExt' }},
+    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Penguin', extension: 'SwimmingExt', weight: 2 }},
     
     // ========== 第四部分：鱼类层次 (15 commands) ==========
     
     // 11. 创建鱼类
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Fish' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Fish', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Fish', parent: 'Animal' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Fish', parent: 'Animal', weight: 2 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'ISwimmable' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'ISwimmable', type: 'interface' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Fish', interface: 'ISwimmable', type: 'tie' }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Fish', interface: 'ISwimmable', type: 'tie', weight: 2 }},
     
     // 12. 创建鲨鱼
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Shark' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Shark', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Shark', parent: 'Fish' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Shark', parent: 'Fish', weight: 3 }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'PredatorExt' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'PredatorExt', type: 'data-extension' }},
-    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Shark', extension: 'PredatorExt' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Shark', interface: 'IWild', type: 'tie' }},
+    { framework: 'System', command: 'meta-class:add-extension', payload: { name: 'Shark', extension: 'PredatorExt', weight: 4 }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Shark', interface: 'IWild', type: 'tie', weight: 5 }},
     
     // 13. 创建金鱼
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Goldfish' }},
     { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Goldfish', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Goldfish', parent: 'Fish' }},
-    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Goldfish', interface: 'IPet', type: 'tie' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Goldfish', parent: 'Fish', weight: 3 }},
+    { framework: 'System', command: 'meta-class:add-interface', payload: { name: 'Goldfish', interface: 'IPet', type: 'tie', weight: 4 }},
     
     // ========== 第五部分：查询测试 (15 commands) ==========
     
