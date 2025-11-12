@@ -53,19 +53,34 @@ export const GraphPlugin: Plugin = {
       component: defineAsyncComponent(() => import('@/components/panels/HistoryPanel.vue'))
     }, ['QIViewer'])
 
-    // 注册右侧 Graph Elements 按钮和侧边栏
+    // 注册右侧 Graph Nodes 按钮和侧边栏
     context.registerIconButton({
-      id: 'graph-elements',
-      icon: '🔍',
-      title: 'Graph Elements',
+      id: 'graph-nodes',
+      icon: '🔵',
+      title: 'Graph Nodes',
       position: 'right'
     }, ['QIViewer'])
 
     context.registerSidebar({
-      id: 'graph-elements',
-      title: '图元素',
+      id: 'graph-nodes',
+      title: '节点',
       position: 'right',
-      component: defineAsyncComponent(() => import('@/components/panels/GraphElementsPanel.vue'))
+      component: defineAsyncComponent(() => import('@/components/panels/GraphNodesPanel.vue'))
+    }, ['QIViewer'])
+
+    // 注册右侧 Graph Edges 按钮和侧边栏
+    context.registerIconButton({
+      id: 'graph-edges',
+      icon: '🔗',
+      title: 'Graph Edges',
+      position: 'right'
+    }, ['QIViewer'])
+
+    context.registerSidebar({
+      id: 'graph-edges',
+      title: '边',
+      position: 'right',
+      component: defineAsyncComponent(() => import('@/components/panels/GraphEdgesPanel.vue'))
     }, ['QIViewer'])
 
     // 注册主视图（Graph 查看器）
@@ -169,9 +184,9 @@ export const GraphPlugin: Plugin = {
     // 切换到 Graph 查看器
     context.switchMainView('graph-viewer')
     
-    // 默认打开 Session 和 Graph Elements 侧边栏
+    // 默认打开 Session 和 Graph Nodes 侧边栏
     context.activateSidebar('session', 'left')
-    context.activateSidebar('graph-elements', 'right')
+    context.activateSidebar('graph-nodes', 'right')
   },
 
   onDeactivate(_context: PluginContext) {
