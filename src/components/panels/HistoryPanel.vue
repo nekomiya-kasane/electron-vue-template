@@ -29,6 +29,18 @@
         <div class="history-content">
           <div class="history-action">{{ item.action }}</div>
           <div class="history-detail">{{ item.detail }}</div>
+          <div v-if="item.commandId" class="history-meta">
+            <span class="meta-label">ID:</span>
+            <span class="meta-value">{{ item.commandId }}</span>
+          </div>
+          <div v-if="item.origin" class="history-meta">
+            <span class="meta-label">Origin:</span>
+            <span class="meta-value">{{ item.origin }}</span>
+          </div>
+          <div v-if="item.trace" class="history-meta">
+            <span class="meta-label">Trace:</span>
+            <span class="meta-value">{{ item.trace }}</span>
+          </div>
           <div class="history-time">{{ formatTime(item.timestamp) }}</div>
         </div>
         <button 
@@ -61,6 +73,9 @@ interface HistoryItem {
   timestamp: number
   data?: any
   replayable: boolean
+  commandId?: string
+  origin?: string
+  trace?: string
 }
 
 const history = ref<HistoryItem[]>([])
@@ -75,7 +90,16 @@ const filteredHistory = computed(() => {
 })
 
 // 添加历史记录
-function addHistoryItem(type: HistoryItem['type'], action: string, detail: string, data?: any, replayable: boolean = false) {
+function addHistoryItem(
+  type: HistoryItem['type'], 
+  action: string, 
+  detail: string, 
+  data?: any, 
+  replayable: boolean = false,
+  commandId?: string,
+  origin?: string,
+  trace?: string
+) {
   const item: HistoryItem = {
     id: `history-${Date.now()}-${Math.random()}`,
     type,
@@ -83,7 +107,10 @@ function addHistoryItem(type: HistoryItem['type'], action: string, detail: strin
     detail,
     timestamp: Date.now(),
     data,
-    replayable
+    replayable,
+    commandId,
+    origin,
+    trace
   }
 
   history.value.unshift(item)
@@ -159,11 +186,29 @@ onMounted(() => {
 
   // 监听图操作
   eventBus.on('graph:nodeAdded', (data: any) => {
-    addHistoryItem('addNode', '添加节点', `ID: ${data.id}, Label: ${data.label}`, data, true)
+    addHistoryItem(
+      'addNode', 
+      '添加节点', 
+      `ID: ${data.id}, Label: ${data.label}`, 
+      data, 
+      true,
+      data.commandId,
+      data.origin,
+      data.trace
+    )
   })
 
   eventBus.on('graph:edgeAdded', (data: any) => {
-    addHistoryItem('addEdge', '添加边', `${data.source} → ${data.target}`, data, true)
+    addHistoryItem(
+      'addEdge', 
+      '添加边', 
+      `${data.source} → ${data.target}${data.weight ? ` (weight: ${data.weight})` : ''}`, 
+      data, 
+      true,
+      data.commandId,
+      data.origin,
+      data.trace
+    )
   })
 
   eventBus.on('graph:highlighted', (data: any) => {
@@ -300,6 +345,27 @@ defineExpose({
   font-size: 11px;
   color: #5f6368;
   margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-meta {
+  font-size: 10px;
+  color: #80868b;
+  margin-bottom: 2px;
+  display: flex;
+  gap: 4px;
+}
+
+.meta-label {
+  font-weight: 600;
+  color: #5f6368;
+}
+
+.meta-value {
+  font-family: monospace;
+  color: #80868b;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -42,7 +42,9 @@
         :sidebar-id="activeLeftPanel"
         position="left"
       >
-        <component :is="getLeftPanelComponent()" />
+        <keep-alive>
+          <component :is="getLeftPanelComponent()" :key="activeLeftPanel" />
+        </keep-alive>
       </Sidebar>
 
       <!-- 中间主区域 -->
@@ -65,7 +67,9 @@
         :sidebar-id="activeRightPanel"
         position="right"
       >
-        <component :is="getRightPanelComponent()" />
+        <keep-alive>
+          <component :is="getRightPanelComponent()" :key="activeRightPanel" />
+        </keep-alive>
       </Sidebar>
 
       <!-- 右侧图标栏 -->

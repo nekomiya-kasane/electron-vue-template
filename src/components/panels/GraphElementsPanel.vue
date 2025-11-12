@@ -512,9 +512,18 @@ defineExpose({
   display: flex;
   flex-direction: column;
   min-height: 45px;
+  height: 100%;
+  overflow: hidden;
 }
 
-/* 不设置固定高度，让面板自动分配空间 */
+/* 确保面板内容区域正确分配空间 */
+.elements-list-panel :deep(.panel-content),
+.details-panel :deep(.panel-content) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 
 .view-toggle {
   display: flex;
@@ -595,7 +604,9 @@ defineExpose({
 .elements-list {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 8px;
+  min-height: 0;
 }
 
 .element-item {
@@ -703,8 +714,11 @@ defineExpose({
 
 .history-content,
 .details-content {
+  flex: 1;
   padding: 12px 16px;
   overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
 }
 
 .history-header-info {

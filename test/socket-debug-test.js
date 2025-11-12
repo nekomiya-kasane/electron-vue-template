@@ -18,18 +18,21 @@ const client = net.createConnection({ host: HOST, port: PORT }, () => {
 
   // 测试命令 - 扩展的类层次结构（带类型和权重）
   const commands = [
-    // 1. 创建基础类层次
-    { framework: 'System', command: 'meta-class:create', payload: { name: 'Object' }},
-    { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Object', type: 'component' }},
-    { framework: 'System', command: 'meta-class:create', payload: { name: 'Animal' }},
-    { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Animal', type: 'component' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Animal', parent: 'Object', weight: 1 }},
+    // 创建基础类
+    { framework: 'System', command: 'meta-class:create', payload: { name: 'Object', id: 'cmd-001', origin: 'test-script', trace: 'Initial setup' }},
+    { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Object', type: 'component', id: 'cmd-002', origin: 'test-script' }},
+    
+    { framework: 'System', command: 'meta-class:create', payload: { name: 'Animal', id: 'cmd-003', origin: 'test-script' }},
+    { framework: 'System', command: 'meta-class:set-type', payload: { name: 'Animal', type: 'component', id: 'cmd-004', origin: 'test-script' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Animal', parent: 'Object', weight: 1, id: 'cmd-005', origin: 'test-script', trace: 'Inheritance hierarchy' }},
     
     // 2. 创建动物子类（不同权重）
-    { framework: 'System', command: 'meta-class:create', payload: { name: 'Mammal' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Mammal', parent: 'Animal', weight: 2 }},
-    { framework: 'System', command: 'meta-class:create', payload: { name: 'Bird' }},
-    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Bird', parent: 'Animal', weight: 2 }},
+    { framework: 'System', command: 'meta-class:create', payload: { name: 'Mammal', id: 'cmd-006', origin: 'test-script' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Mammal', parent: 'Animal', weight: 2, id: 'cmd-007', origin: 'test-script', trace: 'Inheritance hierarchy' }},
+    { framework: 'System', command: 'meta-class:create', payload: { name: 'Bird', id: 'cmd-008', origin: 'test-script' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Bird', parent: 'Animal', weight: 2, id: 'cmd-009', origin: 'test-script', trace: 'Inheritance hierarchy' }},
+    { framework: 'System', command: 'meta-class:create', payload: { name: 'Fish', id: 'cmd-010', origin: 'test-script' }},
+    { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Fish', parent: 'Animal', weight: 2, id: 'cmd-011', origin: 'test-script', trace: 'Inheritance hierarchy' }},
     { framework: 'System', command: 'meta-class:create', payload: { name: 'Fish' }},
     { framework: 'System', command: 'meta-class:set-parent', payload: { name: 'Fish', parent: 'Animal', weight: 2 }},
     

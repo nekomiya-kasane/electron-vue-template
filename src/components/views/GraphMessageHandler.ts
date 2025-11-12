@@ -104,22 +104,22 @@ export class GraphMessageHandler {
     try {
       switch (message.command) {
         case 'meta-class:create':
-          this.handleCreateVertex(message.payload as { name: string })
+          this.handleCreateVertex(message.payload as { name: string; id?: string; origin?: string; trace?: string })
           break
         case 'meta-class:set-type':
-          this.handleSetType(message.payload as { name: string; type?: string })
+          this.handleSetType(message.payload as { name: string; type?: string; id?: string; origin?: string; trace?: string })
           break
         case 'meta-class:set-parent':
-          this.handleSetParent(message.payload as { name: string; parent: string })
+          this.handleSetParent(message.payload as { name: string; parent: string; weight?: number; id?: string; origin?: string; trace?: string })
           break
         case 'meta-class:add-extension':
-          this.handleAddExtension(message.payload as { name: string; extension: string; type?: string })
+          this.handleAddExtension(message.payload as { name: string; extension: string; type?: string; weight?: number; id?: string; origin?: string; trace?: string })
           break
         case 'meta-class:remove-extension':
-          this.handleRemoveExtension(message.payload as { name: string; extension: string })
+          this.handleRemoveExtension(message.payload as { name: string; extension: string; id?: string; origin?: string; trace?: string })
           break
         case 'meta-class:add-interface':
-          this.handleAddInterface(message.payload as { name: string; interface: string; type: string })
+          this.handleAddInterface(message.payload as { name: string; interface: string; type: string; weight?: number; id?: string; origin?: string; trace?: string })
           break
         case 'meta-class:remove-interface':
           this.handleRemoveInterface(message.payload as { name: string; interface: string })
@@ -151,10 +151,10 @@ export class GraphMessageHandler {
   /**
    * 创建顶点（默认类型为 unknown）
    */
-  private handleCreateVertex(payload: { name: string }): void {
+  private handleCreateVertex(payload: { name: string; id?: string; origin?: string; trace?: string }): void {
     if (!this.cy) return
 
-    const { name } = payload
+    const { name, id, origin, trace } = payload
     
     // 检查是否已存在
     if (this.cy.$id(name).length > 0) {
@@ -170,18 +170,24 @@ export class GraphMessageHandler {
         id: name,
         label: name,
         type: 'unknown',
-        color: color
+        color: color,
+        commandId: id,
+        origin: origin,
+        trace: trace
       }
     })
 
-    console.log(`Created vertex: ${name} (type: unknown)`)
+    console.log(`Created vertex: ${name} (type: unknown)${id ? ` [id: ${id}]` : ''}${origin ? ` [origin: ${origin}]` : ''}`)
     
     // 触发事件，通知侧边栏
     pluginManager.getEventBus().emit('graph:nodeAdded', { 
       id: name, 
       label: name, 
       color: color,
-      type: 'unknown'
+      type: 'unknown',
+      commandId: id,
+      origin: origin,
+      trace: trace
     })
   }
 
@@ -273,10 +279,10 @@ export class GraphMessageHandler {
   /**
    * 设置父节点（继承关系）
    */
-  private handleSetParent(payload: { name: string; parent: string; weight?: number }): void {
+  private handleSetParent(payload: { name: string; parent: string; weight?: number; id?: string; origin?: string; trace?: string }): void {
     if (!this.cy) return
 
-    const { name, parent, weight = 1 } = payload
+    const { name, parent, weight = 1, id, origin, trace } = payload
 
     // 删除现有的继承边
     this.cy.edges(`[source = "${name}"][edgeType = "inheritance"]`).remove()
@@ -308,7 +314,10 @@ export class GraphMessageHandler {
         lineStyle: style.lineType || 'solid',
         arrowShape: 'triangle',
         curveStyle: 'bezier',
-        opacity: 1
+        opacity: 1,
+        commandId: id,
+        origin: origin,
+        trace: trace
       }
       
       this.cy.add({
@@ -331,10 +340,10 @@ export class GraphMessageHandler {
   /**
    * 添加扩展（type 可选，如果没有提供则使用 extension 节点的类型）
    */
-  private handleAddExtension(payload: { name: string; extension: string; type?: string; weight?: number }): void {
+  private handleAddExtension(payload: { name: string; extension: string; type?: string; weight?: number; id?: string; origin?: string; trace?: string }): void {
     if (!this.cy) return
 
-    const { name, extension, weight = 1 } = payload
+    const { name, extension, weight = 1, id, origin, trace } = payload
     let { type } = payload
 
     // 确保节点存在
@@ -383,7 +392,10 @@ export class GraphMessageHandler {
       lineStyle: style.lineType || 'dashed',
       arrowShape: 'vee',
       curveStyle: 'bezier',
-      opacity: 1
+      opacity: 1,
+      commandId: id,
+      origin: origin,
+      trace: trace
     }
 
     this.cy.add({
@@ -419,10 +431,10 @@ export class GraphMessageHandler {
   /**
    * 添加接口实现
    */
-  private handleAddInterface(payload: { name: string; interface: string; type: string; weight?: number }): void {
+  private handleAddInterface(payload: { name: string; interface: string; type: string; weight?: number; id?: string; origin?: string; trace?: string }): void {
     if (!this.cy) return
 
-    const { name, interface: iface, type, weight = 1 } = payload
+    const { name, interface: iface, type, weight = 1, id, origin, trace } = payload
 
     // 确保节点存在
     this.ensureNodeExists(name)
@@ -454,7 +466,10 @@ export class GraphMessageHandler {
       lineStyle: style.lineType || 'dotted',
       arrowShape: 'diamond',
       curveStyle: 'bezier',
-      opacity: 1
+      opacity: 1,
+      commandId: id,
+      origin: origin,
+      trace: trace
     }
 
     this.cy.add({

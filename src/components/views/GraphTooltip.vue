@@ -210,6 +210,12 @@
             <span class="info-label">Type:</span>
             <span class="info-value">{{ edgeInfo.edgeType }}</span>
           </div>
+          <div v-if="edgeInfo.weight" class="info-row">
+            <span class="info-label">Weight:</span>
+            <span class="info-value weight-badge" :style="{ backgroundColor: edgeInfo.labelColor }">
+              {{ edgeInfo.weight }}
+            </span>
+          </div>
           <div v-if="edgeInfo.extensionType" class="info-row">
             <span class="info-label">Extension Type:</span>
             <span class="info-value">{{ edgeInfo.extensionType }}</span>
@@ -412,6 +418,8 @@ function loadEdgeInfo() {
     source: data.source,
     target: data.target,
     edgeType: data.edgeType,
+    weight: data.weight,
+    labelColor: data.labelColor,
     extensionType: data.extensionType,
     implementationType: data.implementationType
   }
@@ -678,6 +686,17 @@ onUnmounted(() => {
   color: #fff;
   font-size: 11px;
   font-weight: 500;
+}
+
+.weight-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  min-width: 24px;
+  text-align: center;
 }
 
 .node-link {
