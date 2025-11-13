@@ -55,6 +55,30 @@ export function useGraphSocket(cy: Ref<Core | null>, config: GraphSocketConfig) 
         minTemp: 1.0
       } as any)
       
+      // 布局完成后触发边渲染刷新
+      layout.on('layoutstop', () => {
+        setTimeout(() => {
+          // 触发边渲染刷新事件
+          if (cy.value) {
+            cy.value.edges().forEach(edge => {
+              const data = edge.data()
+              edge.style({
+                'label': data.label || '',
+                'color': data.labelColor || '#666',
+                'text-background-color': '#fff',
+                'text-background-opacity': 0.9,
+                'text-background-padding': '4px',
+                'text-border-width': 1,
+                'text-border-color': data.labelColor || '#666',
+                'text-border-opacity': 0.8
+              })
+            })
+            cy.value.style().update()
+            console.log('Edge labels refreshed after layout')
+          }
+        }, 100)
+      })
+      
       layout.run()
     } catch (err) {
       console.error('Layout error:', err)

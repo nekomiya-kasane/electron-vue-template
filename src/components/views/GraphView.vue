@@ -1028,8 +1028,10 @@ function forceRerender() {
     const arrowShape = data.arrowShape || 'triangle'
     const curveStyle = data.curveStyle || 'bezier'
     const opacity = data.opacity !== undefined ? data.opacity : 1
+    const label = data.label || ''
+    const labelColor = data.labelColor || '#666'
     
-    // 直接设置样式（不使用 data）
+    // 直接设置样式（包括标签）
     edge.style({
       'width': width,
       'line-color': color,
@@ -1037,11 +1039,19 @@ function forceRerender() {
       'target-arrow-shape': arrowShape,
       'curve-style': curveStyle,
       'line-style': lineStyle,
-      'opacity': opacity
+      'opacity': opacity,
+      'label': label,
+      'color': labelColor,
+      'text-background-color': '#fff',
+      'text-background-opacity': 0.9,
+      'text-background-padding': '4px',
+      'text-border-width': 1,
+      'text-border-color': labelColor,
+      'text-border-opacity': 0.8
     })
     
     console.log(`Rerendered edge ${data.id}:`, {
-      color, width, lineStyle, arrowShape
+      color, width, lineStyle, arrowShape, label
     })
   })
   
