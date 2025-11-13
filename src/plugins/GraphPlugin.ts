@@ -114,6 +114,77 @@ export const GraphPlugin: Plugin = {
               }
             },
             {
+              id: 'layout',
+              label: '布局',
+              icon: '📐',
+              submenu: [
+                {
+                  id: 'layout-config',
+                  label: '布局参数配置',
+                  icon: '⚙️',
+                  action: () => {
+                    context.emit('graph:showLayoutConfig')
+                  }
+                },
+                {
+                  id: 'layout-dagre',
+                  label: '层次布局 (Dagre)',
+                  icon: '📊',
+                  action: () => {
+                    context.emit('graph:applyLayout', 'dagre')
+                  }
+                },
+                {
+                  id: 'layout-cose',
+                  label: '力导向布局 (CoSE)',
+                  icon: '🌀',
+                  action: () => {
+                    context.emit('graph:applyLayout', 'cose')
+                  }
+                },
+                {
+                  id: 'layout-cola',
+                  label: '约束布局 (Cola)',
+                  icon: '🧲',
+                  action: () => {
+                    context.emit('graph:applyLayout', 'cola')
+                  }
+                },
+                {
+                  id: 'layout-circle',
+                  label: '环形布局',
+                  icon: '⭕',
+                  action: () => {
+                    context.emit('graph:applyLayout', 'circle')
+                  }
+                },
+                {
+                  id: 'layout-grid',
+                  label: '网格布局',
+                  icon: '🔲',
+                  action: () => {
+                    context.emit('graph:applyLayout', 'grid')
+                  }
+                },
+                {
+                  id: 'layout-concentric',
+                  label: '同心圆布局',
+                  icon: '🎯',
+                  action: () => {
+                    context.emit('graph:applyLayout', 'concentric')
+                  }
+                },
+                {
+                  id: 'layout-breadthfirst',
+                  label: '广度优先布局',
+                  icon: '🌳',
+                  action: () => {
+                    context.emit('graph:applyLayout', 'breadthfirst')
+                  }
+                }
+              ]
+            },
+            {
               id: 'auto-layout',
               label: '自动布局',
               icon: '🔄',

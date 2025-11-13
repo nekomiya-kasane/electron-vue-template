@@ -31,6 +31,9 @@
           <option value="breadthfirst">🌳 BFS</option>
           <option value="cose">🌀 CoSE</option>
         </select>
+        <button @click="showLayoutConfigDialog = true" class="toolbar-btn" title="布局参数配置">
+          <span class="icon">⚙️</span>
+        </button>
         <button @click="undoLayout" :disabled="!canUndo" class="toolbar-btn" title="撤销布局">
           <span class="icon">↩️</span>
         </button>
@@ -208,6 +211,14 @@
       @close="hideTooltip"
       @focus="focusNode"
     />
+
+    <!-- Layout Config Dialog -->
+    <LayoutConfigDialog
+      :visible="showLayoutConfigDialog"
+      :config="layoutConfig"
+      @close="showLayoutConfigDialog = false"
+      @apply="applyLayoutConfig"
+    />
   </div>
 </template>
 
@@ -222,6 +233,7 @@ import cola from 'cytoscape-cola'
 import { useGraphSocket } from './useGraphSocket'
 import GraphTooltip from './GraphTooltip.vue'
 import XTerminal from '../common/XTerminal.vue'
+import LayoutConfigDialog from './LayoutConfigDialog.vue'
 import { CommandExecutor } from '@/utils/commandExecutor'
 
 // 注册布局插件
@@ -301,6 +313,92 @@ const defaultEdgeStyle = ref<EdgeStyle>({
 })
 
 const showEdgeStylePanel = ref(false)
+
+// 布局配置
+interface LayoutConfig {
+  layoutName: string
+  animate: boolean
+  animationDuration: number
+  fit: boolean
+  padding: number
+  dagre: {
+    rankDir: string
+    nodeSep: number
+    edgeSep: number
+    rankSep: number
+  }
+  cose: {
+    nodeRepulsion: number
+    idealEdgeLength: number
+    edgeElasticity: number
+    gravity: number
+    numIter: number
+    initialTemp: number
+    coolingFactor: number
+    minTemp: number
+  }
+  cola: {
+    nodeSpacing: number
+    edgeLength: number
+    randomize: boolean
+  }
+  circle: {
+    radius: number
+    startAngle: number
+  }
+  concentric: {
+    levelWidth: number
+    minNodeSpacing: number
+  }
+  breadthfirst: {
+    spacingFactor: number
+    directed: boolean
+    grid: boolean
+  }
+}
+
+const showLayoutConfigDialog = ref(false)
+const layoutConfig = ref<LayoutConfig>({
+  layoutName: 'cose',
+  animate: true,
+  animationDuration: 500,
+  fit: true,
+  padding: 50,
+  dagre: {
+    rankDir: 'TB',
+    nodeSep: 80,
+    edgeSep: 20,
+    rankSep: 100
+  },
+  cose: {
+    nodeRepulsion: 800000,  // 增加排斥力，避免边重叠
+    idealEdgeLength: 200,   // 增加理想边长度，容忍更长的边
+    edgeElasticity: 100,
+    gravity: 50,            // 降低重力，让节点更分散
+    numIter: 1000,
+    initialTemp: 200,
+    coolingFactor: 0.95,
+    minTemp: 1.0
+  },
+  cola: {
+    nodeSpacing: 50,
+    edgeLength: 150,
+    randomize: false
+  },
+  circle: {
+    radius: 200,
+    startAngle: 0
+  },
+  concentric: {
+    levelWidth: 2,
+    minNodeSpacing: 50
+  },
+  breadthfirst: {
+    spacingFactor: 1.5,
+    directed: true,
+    grid: false
+  }
+})
 
 // 布局历史记录
 interface LayoutSnapshot {
@@ -889,17 +987,26 @@ function redoLayout() {
   updateHistoryButtons()
 }
 
+// 应用布局配置
+function applyLayoutConfig(config: LayoutConfig) {
+  layoutConfig.value = config
+  selectedLayout.value = config.layoutName
+  applyLayout()
+}
+
 // 应用布局
 function applyLayout() {
   if (!cy) return
   
+  const config = layoutConfig.value
   const layoutName = selectedLayout.value
+  
   let layoutOptions: any = {
     name: layoutName,
-    animate: true,
-    animationDuration: 500,
-    fit: true,
-    padding: 50
+    animate: config.animate,
+    animationDuration: config.animationDuration,
+    fit: config.fit,
+    padding: config.padding
   }
   
   // 根据不同布局类型设置特定参数
@@ -907,17 +1014,18 @@ function applyLayout() {
     case 'dagre':
       layoutOptions = {
         ...layoutOptions,
-        rankDir: 'TB',
-        nodeSep: 50,
-        rankSep: 100
+        rankDir: config.dagre.rankDir,
+        nodeSep: config.dagre.nodeSep,
+        edgeSep: config.dagre.edgeSep,
+        rankSep: config.dagre.rankSep
       }
       break
     
     case 'circle':
       layoutOptions = {
         ...layoutOptions,
-        radius: 200,
-        startAngle: 0,
+        radius: config.circle.radius,
+        startAngle: config.circle.startAngle * Math.PI / 180,  // 转换为弧度
         sweep: 2 * Math.PI
       }
       break
@@ -925,9 +1033,9 @@ function applyLayout() {
     case 'cola':
       layoutOptions = {
         ...layoutOptions,
-        nodeSpacing: 50,
-        edgeLength: 100,
-        randomize: false
+        nodeSpacing: config.cola.nodeSpacing,
+        edgeLength: config.cola.edgeLength,
+        randomize: config.cola.randomize
       }
       break
     
@@ -944,32 +1052,32 @@ function applyLayout() {
       layoutOptions = {
         ...layoutOptions,
         concentric: (node: any) => node.degree(),
-        levelWidth: () => 2,
-        minNodeSpacing: 50
+        levelWidth: () => config.concentric.levelWidth,
+        minNodeSpacing: config.concentric.minNodeSpacing
       }
       break
     
     case 'breadthfirst':
       layoutOptions = {
         ...layoutOptions,
-        directed: true,
-        spacingFactor: 1.5,
-        grid: false
+        directed: config.breadthfirst.directed,
+        spacingFactor: config.breadthfirst.spacingFactor,
+        grid: config.breadthfirst.grid
       }
       break
     
     case 'cose':
       layoutOptions = {
         ...layoutOptions,
-        nodeRepulsion: 400000,
-        idealEdgeLength: 100,
-        edgeElasticity: 100,
+        nodeRepulsion: config.cose.nodeRepulsion,
+        idealEdgeLength: config.cose.idealEdgeLength,
+        edgeElasticity: config.cose.edgeElasticity,
         nestingFactor: 5,
-        gravity: 80,
-        numIter: 1000,
-        initialTemp: 200,
-        coolingFactor: 0.95,
-        minTemp: 1.0
+        gravity: config.cose.gravity,
+        numIter: config.cose.numIter,
+        initialTemp: config.cose.initialTemp,
+        coolingFactor: config.cose.coolingFactor,
+        minTemp: config.cose.minTemp
       }
       break
   }
@@ -1536,6 +1644,18 @@ onMounted(() => {
       console.log('Triggering auto layout...')
       runSocketLayout()
     }
+  })
+  
+  // 监听显示布局配置对话框事件
+  eventBus.on('graph:showLayoutConfig', () => {
+    showLayoutConfigDialog.value = true
+  })
+  
+  // 监听应用布局事件
+  eventBus.on('graph:applyLayout', (layoutName: string) => {
+    selectedLayout.value = layoutName
+    layoutConfig.value.layoutName = layoutName
+    applyLayout()
   })
 })
 
