@@ -447,19 +447,34 @@ function initCytoscape() {
           'background-color': '#e3f2fd'
         }
       },
-      // 高亮节点
+      // 高亮节点 - 使用发光效果
       {
         selector: 'node.highlighted',
         style: {
-          'border-width': 4,
-          'border-color': '#FFD700'
+          'border-width': 3,
+          'border-color': '#FFD700',
+          'border-opacity': 0.8,
+          'overlay-opacity': 0,
+          'shadow-blur': 20,
+          'shadow-color': '#FFD700',
+          'shadow-opacity': 0.8,
+          'shadow-offset-x': 0,
+          'shadow-offset-y': 0
         } as any
       },
-      // 临时高亮节点
+      // 临时高亮节点 - 使用脉冲发光效果
       {
         selector: 'node.temp-highlighted',
         style: {
-          'background-color': '#FFF9C4'
+          'border-width': 3,
+          'border-color': '#4CAF50',
+          'border-opacity': 0.9,
+          'overlay-opacity': 0,
+          'shadow-blur': 25,
+          'shadow-color': '#4CAF50',
+          'shadow-opacity': 0.9,
+          'shadow-offset-x': 0,
+          'shadow-offset-y': 0
         } as any
       },
       // 边样式
@@ -487,14 +502,37 @@ function initCytoscape() {
           'text-border-opacity': 0.8
         } as any
       },
-      // 高亮边
+      // 高亮边 - 使用发光效果
       {
         selector: 'edge.highlighted',
         style: {
-          'width': 5,
-          'line-color': '#FFD700',
-          'target-arrow-color': '#FFD700'
-        }
+          'width': 'data(width)',
+          'line-color': 'data(color)',
+          'target-arrow-color': 'data(color)',
+          'overlay-opacity': 0,
+          'shadow-blur': 15,
+          'shadow-color': '#FFD700',
+          'shadow-opacity': 0.9,
+          'shadow-offset-x': 0,
+          'shadow-offset-y': 0,
+          'z-index': 999
+        } as any
+      },
+      // 临时高亮边 - 使用脉冲发光效果
+      {
+        selector: 'edge.temp-highlighted',
+        style: {
+          'width': 'data(width)',
+          'line-color': 'data(color)',
+          'target-arrow-color': 'data(color)',
+          'overlay-opacity': 0,
+          'shadow-blur': 18,
+          'shadow-color': '#4CAF50',
+          'shadow-opacity': 0.95,
+          'shadow-offset-x': 0,
+          'shadow-offset-y': 0,
+          'z-index': 999
+        } as any
       }
     ],
 
