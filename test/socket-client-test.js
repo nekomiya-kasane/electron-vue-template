@@ -95,10 +95,10 @@ const client = net.createConnection({ host: HOST, port: PORT }, () => {
       const cmd = commands[index]
       console.log(`📤 Sending command ${index + 1}/${commands.length}: ${cmd.command}`)
       console.log(`   Payload:`, JSON.stringify(cmd.payload))
-      
+
       client.write(JSON.stringify(cmd) + '\n')
       index++
-      
+
       // 延迟发送下一个命令（增加延迟确保消息被处理）
       setTimeout(sendNext, 800)
     } else {

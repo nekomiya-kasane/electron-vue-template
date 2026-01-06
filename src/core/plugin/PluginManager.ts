@@ -49,6 +49,13 @@ export class PluginManager {
     },
     activeMainView: null as { id: string; props?: Record<string, any> } | null
   })
+  constructor() {
+    // 在这里把当前实例 (this) 挂载到全局
+    if (typeof window !== 'undefined') {
+      (window as any).pluginManager = this;
+      console.log('✅ 核心管理器已直接挂载到 window.pluginManager');
+    }
+  }
 
   /**
    * 注册插件

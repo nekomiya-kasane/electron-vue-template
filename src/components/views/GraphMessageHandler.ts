@@ -3,9 +3,9 @@
  * 根据 packages.md 规范处理图操作命令
  */
 
-import type { SocketMessage, SocketSession } from '@/core/socket'
+import type { SocketMessage, SocketSession } from '../../core/socket'
 import type { Core } from 'cytoscape'
-import { pluginManager } from '@/core/plugin'
+import { pluginManager } from '../../core/plugin';
 
 export interface EdgeStyle {
   lineType: 'solid' | 'dashed' | 'dotted'
@@ -64,7 +64,7 @@ export class GraphMessageHandler {
       boa: { lineType: 'dotted' as const, color: '#3F51B5', width: 2 }
     }
   }
-
+  
   // 查询高亮颜色
   private queryColors = {
     querier: {
@@ -104,7 +104,7 @@ export class GraphMessageHandler {
     try {
       switch (message.command) {
         case 'meta-class:create':
-          this.handleCreateVertex(message.payload as { name: string; id?: string; origin?: string; trace?: string })
+          this.handleCreateVertex(message.payload as { name: string; id?: string; origin?: string; trace?: string });
           break
         case 'meta-class:set-type':
           this.handleSetType(message.payload as { name: string; type?: string; id?: string; origin?: string; trace?: string })
@@ -142,10 +142,16 @@ export class GraphMessageHandler {
         default:
           console.warn(`Unknown command: ${message.command}`)
       }
-    } catch (error) {
-      console.error(`Error handling command ${message.command}:`, error)
-      throw error
-    }
+    } finally {
+    const nodes = this.cy?.nodes().length ?? 0;
+    const edges = this.cy?.edges().length ?? 0;
+    // 统一广播信号
+    pluginManager.getEventBus().emit('graph:updated', { 
+        nodeCount: nodes, 
+        edgeCount: edges 
+    });
+    console.log(`🔍 [全局同步] 最新状态 -> 节点: ${nodes}, 边: ${edges}`);
+}
   }
 
   /**

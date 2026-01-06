@@ -18,9 +18,9 @@
           <span class="icon">📏</span>
         </button>
       </div>
-      
+
       <div class="toolbar-divider"></div>
-      
+
       <div class="toolbar-section">
         <select v-model="selectedLayout" @change="applyLayout" class="toolbar-select" title="选择布局">
           <option value="dagre">📊 层次</option>
@@ -41,9 +41,9 @@
           <span class="icon">↪️</span>
         </button>
       </div>
-      
+
       <div class="toolbar-divider"></div>
-      
+
       <div class="toolbar-section">
         <button @click="showEdgeStylePanel = !showEdgeStylePanel" class="toolbar-btn" title="边样式设置">
           <span class="icon">🎨</span>
@@ -59,22 +59,15 @@
       <div class="toolbar-divider"></div>
 
       <div class="toolbar-section">
-        <button 
-          @click="toggleSocketServer" 
-          :class="['toolbar-btn', { active: socketIsRunning }]" 
-          :title="socketIsRunning ? '停止 Socket 服务器' : '启动 Socket 服务器'"
-        >
+        <button @click="toggleSocketServer" :class="['toolbar-btn', { active: socketIsRunning }]"
+          :title="socketIsRunning ? '停止 Socket 服务器' : '启动 Socket 服务器'">
           <span class="icon">{{ socketIsRunning ? '🟢' : '🔴' }}</span>
         </button>
         <span v-if="socketIsRunning" class="socket-info" title="活动会话数">
           {{ socketSessions.length }}
         </span>
-        <button 
-          v-if="socketIsRunning"
-          @click="toggleSocketAutoLayout" 
-          :class="['toolbar-btn', { active: socketAutoLayout }]" 
-          :title="socketAutoLayout ? '关闭自动布局' : '开启自动布局'"
-        >
+        <button v-if="socketIsRunning" @click="toggleSocketAutoLayout"
+          :class="['toolbar-btn', { active: socketAutoLayout }]" :title="socketAutoLayout ? '关闭自动布局' : '开启自动布局'">
           <span class="icon">{{ socketAutoLayout ? '🔄' : '⏸️' }}</span>
         </button>
       </div>
@@ -82,11 +75,8 @@
       <div class="toolbar-divider"></div>
 
       <div class="toolbar-section">
-        <button 
-          @click="showCommandPanel = !showCommandPanel" 
-          :class="['toolbar-btn', { active: showCommandPanel }]"
-          title="切换命令面板 (Ctrl+`)"
-        >
+        <button @click="showCommandPanel = !showCommandPanel" :class="['toolbar-btn', { active: showCommandPanel }]"
+          title="切换命令面板 (Ctrl+`)">
           <span class="icon">⌨️</span>
         </button>
       </div>
@@ -94,14 +84,8 @@
 
     <!-- 底部命令终端 -->
     <div v-if="showCommandPanel" class="bottom-command-panel">
-      <XTerminal
-        ref="terminalRef"
-        :visible="showCommandPanel"
-        title="图形命令终端"
-        prompt="graph> "
-        @execute="executeCommand"
-        @close="showCommandPanel = false"
-      />
+      <XTerminal ref="terminalRef" :visible="showCommandPanel" title="图形命令终端" prompt="graph> " @execute="executeCommand"
+        @close="showCommandPanel = false" />
     </div>
 
     <!-- 边样式设置面板 -->
@@ -113,24 +97,14 @@
       <div class="panel-content">
         <div class="style-group">
           <label>线宽</label>
-          <input 
-            type="range" 
-            v-model.number="defaultEdgeStyle.width" 
-            min="1" 
-            max="10" 
-            step="0.5"
-            @input="applyEdgeStyle"
-          />
+          <input type="range" v-model.number="defaultEdgeStyle.width" min="1" max="10" step="0.5"
+            @input="applyEdgeStyle" />
           <span class="value">{{ defaultEdgeStyle.width }}px</span>
         </div>
 
         <div class="style-group">
           <label>颜色</label>
-          <input 
-            type="color" 
-            v-model="defaultEdgeStyle.color"
-            @input="applyEdgeStyle"
-          />
+          <input type="color" v-model="defaultEdgeStyle.color" @input="applyEdgeStyle" />
           <span class="value">{{ defaultEdgeStyle.color }}</span>
         </div>
 
@@ -173,14 +147,8 @@
 
         <div class="style-group">
           <label>不透明度</label>
-          <input 
-            type="range" 
-            v-model.number="defaultEdgeStyle.opacity" 
-            min="0" 
-            max="1" 
-            step="0.1"
-            @input="applyEdgeStyle"
-          />
+          <input type="range" v-model.number="defaultEdgeStyle.opacity" min="0" max="1" step="0.1"
+            @input="applyEdgeStyle" />
           <span class="value">{{ Math.round(defaultEdgeStyle.opacity * 100) }}%</span>
         </div>
 
@@ -202,29 +170,18 @@
     </div>
 
     <!-- Tooltip -->
-    <GraphTooltip
-      :visible="tooltip.visible"
-      :element-id="tooltip.elementId"
-      :element-type="tooltip.elementType"
-      :position="tooltip.position"
-      :cy="cyRef"
-      @close="hideTooltip"
-      @focus="focusNode"
-    />
+    <GraphTooltip :visible="tooltip.visible" :element-id="tooltip.elementId" :element-type="tooltip.elementType"
+      :position="tooltip.position" :cy="cyRef" @close="hideTooltip" @focus="focusNode" />
 
     <!-- Layout Config Dialog -->
-    <LayoutConfigDialog
-      :visible="showLayoutConfigDialog"
-      :config="layoutConfig"
-      @close="showLayoutConfigDialog = false"
-      @apply="applyLayoutConfig"
-    />
+    <LayoutConfigDialog :visible="showLayoutConfigDialog" :config="layoutConfig" @close="showLayoutConfigDialog = false"
+      @apply="applyLayoutConfig" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
-import { pluginManager } from '@/core/plugin'
+import { pluginManager } from '../../core/plugin'
 import cytoscape, { type Core } from 'cytoscape'
 // @ts-ignore
 import dagre from 'cytoscape-dagre'
@@ -234,7 +191,7 @@ import { useGraphSocket } from './useGraphSocket'
 import GraphTooltip from './GraphTooltip.vue'
 import XTerminal from '../common/XTerminal.vue'
 import LayoutConfigDialog from './LayoutConfigDialog.vue'
-import { CommandExecutor } from '@/utils/commandExecutor'
+import { CommandExecutor } from '../../utils/commandExecutor'
 
 // 注册布局插件
 cytoscape.use(dagre)
@@ -265,7 +222,7 @@ const {
 } = useGraphSocket(cyRef, {
   port: 8080,
   host: '0.0.0.0',
-  autoStart: false,
+  autoStart: true,
   autoLayout: true,
   layoutName: 'dagre'
 })
@@ -418,7 +375,7 @@ function initCytoscape() {
 
   cy = cytoscape({
     container: cyContainer.value,
-    
+
     style: [
       // 节点样式
       {
@@ -537,7 +494,7 @@ function initCytoscape() {
     ],
 
     elements: [],
-    
+
     layout: {
       name: 'dagre'
     } as any,
@@ -633,7 +590,7 @@ function initCytoscape() {
 
   // 创建示例图（已注释，使用 Socket 动态创建）
   // createSampleGraph()
-  
+
   // 保存初始布局
   // saveLayoutSnapshot('cose')
 }
@@ -641,20 +598,20 @@ function initCytoscape() {
 // 初始化网格
 function initGrid() {
   if (!gridCanvas.value) return
-  
+
   const canvas = gridCanvas.value
   const dpr = window.devicePixelRatio || 1
-  
+
   // 设置画布大小
   const rect = canvas.getBoundingClientRect()
   canvas.width = rect.width * dpr
   canvas.height = rect.height * dpr
-  
+
   gridCtx = canvas.getContext('2d')
   if (gridCtx) {
     gridCtx.scale(dpr, dpr)
   }
-  
+
   // 监听窗口大小变化
   window.addEventListener('resize', () => {
     if (!gridCanvas.value || !gridCtx) return
@@ -664,39 +621,39 @@ function initGrid() {
     gridCtx.scale(dpr, dpr)
     drawGrid()
   })
-  
+
   drawGrid()
 }
 
 // 绘制网格和坐标标尺
 function drawGrid() {
   if (!gridCanvas.value || !gridCtx || !cy) return
-  
+
   const canvas = gridCanvas.value
   const ctx = gridCtx
   const rect = canvas.getBoundingClientRect()
   const width = rect.width
   const height = rect.height
-  
+
   // 清空画布
   ctx.clearRect(0, 0, width, height)
-  
+
   // 获取 Cytoscape 的平移和缩放
   const pan = cy.pan()
   const zoom = cy.zoom()
-  
+
   // 网格大小（根据缩放调整）
   const baseGridSize = 50
   const gridSize = baseGridSize * zoom
-  
+
   // 计算网格起始位置
   const offsetX = pan.x % gridSize
   const offsetY = pan.y % gridSize
-  
+
   // 绘制网格线
   ctx.strokeStyle = '#f0f0f0'
   ctx.lineWidth = 1
-  
+
   // 垂直线
   for (let x = offsetX; x < width; x += gridSize) {
     ctx.beginPath()
@@ -704,7 +661,7 @@ function drawGrid() {
     ctx.lineTo(x, height)
     ctx.stroke()
   }
-  
+
   // 水平线
   for (let y = offsetY; y < height; y += gridSize) {
     ctx.beginPath()
@@ -712,11 +669,11 @@ function drawGrid() {
     ctx.lineTo(width, y)
     ctx.stroke()
   }
-  
+
   // 绘制坐标轴（原点位置）
   const originX = pan.x
   const originY = pan.y
-  
+
   // X 轴（红色）
   if (originY >= 0 && originY <= height) {
     ctx.strokeStyle = '#ff6b6b'
@@ -725,13 +682,13 @@ function drawGrid() {
     ctx.moveTo(0, originY)
     ctx.lineTo(width, originY)
     ctx.stroke()
-    
+
     // X 轴标尺刻度
     ctx.fillStyle = '#ff6b6b'
     ctx.font = '10px sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'top'
-    
+
     const xStep = baseGridSize * zoom
     for (let x = originX; x < width; x += xStep) {
       if (x > 0) {
@@ -754,7 +711,7 @@ function drawGrid() {
       ctx.stroke()
     }
   }
-  
+
   // Y 轴（绿色）
   if (originX >= 0 && originX <= width) {
     ctx.strokeStyle = '#51cf66'
@@ -763,13 +720,13 @@ function drawGrid() {
     ctx.moveTo(originX, 0)
     ctx.lineTo(originX, height)
     ctx.stroke()
-    
+
     // Y 轴标尺刻度
     ctx.fillStyle = '#51cf66'
     ctx.font = '10px sans-serif'
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
-    
+
     const yStep = baseGridSize * zoom
     for (let y = originY; y < height; y += yStep) {
       if (y > 0) {
@@ -792,14 +749,14 @@ function drawGrid() {
       ctx.stroke()
     }
   }
-  
+
   // 原点标记
   if (originX >= 0 && originX <= width && originY >= 0 && originY <= height) {
     ctx.fillStyle = '#868e96'
     ctx.beginPath()
     ctx.arc(originX, originY, 4, 0, Math.PI * 2)
     ctx.fill()
-    
+
     // 原点标签
     ctx.fillStyle = '#868e96'
     ctx.font = 'bold 12px sans-serif'
@@ -833,82 +790,82 @@ function createSampleGraph() {
     { data: { id: 'C', label: 'Node C', color: '#FF9800' } },
     { data: { id: 'D', label: 'Node D', color: '#E91E63' } },
     { data: { id: 'E', label: 'Node E', color: '#9C27B0' } },
-    
+
     // 边 - 展示不同样式
-    { 
-      data: { 
-        id: 'AB', 
-        source: 'A', 
-        target: 'B', 
-        label: '实线', 
+    {
+      data: {
+        id: 'AB',
+        source: 'A',
+        target: 'B',
+        label: '实线',
         color: '#666',
         width: 3,
         arrowShape: 'triangle',
         curveStyle: 'bezier',
         lineStyle: 'solid',
         opacity: 1
-      } 
+      }
     },
-    { 
-      data: { 
-        id: 'BC', 
-        source: 'B', 
-        target: 'C', 
-        label: '虚线', 
+    {
+      data: {
+        id: 'BC',
+        source: 'B',
+        target: 'C',
+        label: '虚线',
         color: '#2196F3',
         width: 4,
         arrowShape: 'vee',
         curveStyle: 'bezier',
         lineStyle: 'dashed',
         opacity: 0.8
-      } 
+      }
     },
-    { 
-      data: { 
-        id: 'CD', 
-        source: 'C', 
-        target: 'D', 
-        label: '点线', 
+    {
+      data: {
+        id: 'CD',
+        source: 'C',
+        target: 'D',
+        label: '点线',
         color: '#FF9800',
         width: 2,
         arrowShape: 'circle',
         curveStyle: 'bezier',
         lineStyle: 'dotted',
         opacity: 0.9
-      } 
+      }
     },
-    { 
-      data: { 
-        id: 'DE', 
-        source: 'D', 
-        target: 'E', 
-        label: '直线', 
+    {
+      data: {
+        id: 'DE',
+        source: 'D',
+        target: 'E',
+        label: '直线',
         color: '#E91E63',
         width: 5,
         arrowShape: 'diamond',
         curveStyle: 'straight',
         lineStyle: 'solid',
         opacity: 1
-      } 
+      }
     },
-    { 
-      data: { 
-        id: 'EA', 
-        source: 'E', 
-        target: 'A', 
-        label: '曲线', 
+    {
+      data: {
+        id: 'EA',
+        source: 'E',
+        target: 'A',
+        label: '曲线',
         color: '#9C27B0',
         width: 3,
         arrowShape: 'triangle-tee',
         curveStyle: 'bezier',
         lineStyle: 'solid',
         opacity: 0.85
-      } 
+      }
     }
   ])
 
   // 应用 CoSE 布局（更均匀的分布）
-  const layout: any = { 
+  const layout: any = {
     name: 'cose',
     animate: true,
     animationDuration: 500,
@@ -921,7 +878,7 @@ function createSampleGraph() {
     padding: 50
   }
   cy.layout(layout).run()
-  
+
   updateStats()
 }
 
@@ -956,46 +913,46 @@ function fitView() {
 // 保存布局快照
 function saveLayoutSnapshot(layoutName: string) {
   if (!cy) return
-  
+
   const positions: { [key: string]: { x: number; y: number } } = {}
   cy.nodes().forEach(node => {
     const pos = node.position()
     positions[node.id()] = { x: pos.x, y: pos.y }
   })
-  
+
   const snapshot: LayoutSnapshot = {
     positions,
     layout: layoutName,
     timestamp: Date.now()
   }
-  
+
   // 删除当前索引之后的历史
   layoutHistory.value = layoutHistory.value.slice(0, historyIndex.value + 1)
-  
+
   // 添加新快照
   layoutHistory.value.push(snapshot)
   historyIndex.value = layoutHistory.value.length - 1
-  
+
   // 限制历史记录数量
   if (layoutHistory.value.length > 50) {
     layoutHistory.value.shift()
     historyIndex.value--
   }
-  
+
   updateHistoryButtons()
 }
 
 // 恢复布局快照
 function restoreLayoutSnapshot(snapshot: LayoutSnapshot) {
   if (!cy) return
-  
+
   cy.nodes().forEach(node => {
     const pos = snapshot.positions[node.id()]
     if (pos) {
       node.position(pos)
     }
   })
-  
+
   selectedLayout.value = snapshot.layout
 }
 
@@ -1008,7 +965,7 @@ function updateHistoryButtons() {
 // 撤销布局
 function undoLayout() {
   if (!canUndo.value || historyIndex.value <= 0) return
-  
+
   historyIndex.value--
   const snapshot = layoutHistory.value[historyIndex.value]
   restoreLayoutSnapshot(snapshot)
@@ -1018,7 +975,7 @@ function undoLayout() {
 // 重做布局
 function redoLayout() {
   if (!canRedo.value || historyIndex.value >= layoutHistory.value.length - 1) return
-  
+
   historyIndex.value++
   const snapshot = layoutHistory.value[historyIndex.value]
   restoreLayoutSnapshot(snapshot)
@@ -1035,10 +992,10 @@ function applyLayoutConfig(config: LayoutConfig) {
 // 应用布局
 function applyLayout() {
   if (!cy) return
-  
+
   const config = layoutConfig.value
   const layoutName = selectedLayout.value
-  
+
   let layoutOptions: any = {
     name: layoutName,
     animate: config.animate,
@@ -1046,7 +1003,7 @@ function applyLayout() {
     fit: config.fit,
     padding: config.padding
   }
-  
+
   // 根据不同布局类型设置特定参数
   switch (layoutName) {
     case 'dagre':
@@ -1058,7 +1015,7 @@ function applyLayout() {
         rankSep: config.dagre.rankSep
       }
       break
-    
+
     case 'circle':
       layoutOptions = {
         ...layoutOptions,
@@ -1067,7 +1024,7 @@ function applyLayout() {
         sweep: 2 * Math.PI
       }
       break
-    
+
     case 'cola':
       layoutOptions = {
         ...layoutOptions,
@@ -1076,7 +1033,7 @@ function applyLayout() {
         randomize: config.cola.randomize
       }
       break
-    
+
     case 'grid':
       layoutOptions = {
         ...layoutOptions,
@@ -1085,7 +1042,7 @@ function applyLayout() {
         position: (node: any) => node.position()
       }
       break
-    
+
     case 'concentric':
       layoutOptions = {
         ...layoutOptions,
@@ -1094,7 +1051,7 @@ function applyLayout() {
         minNodeSpacing: config.concentric.minNodeSpacing
       }
       break
-    
+
     case 'breadthfirst':
       layoutOptions = {
         ...layoutOptions,
@@ -1103,7 +1060,7 @@ function applyLayout() {
         grid: config.breadthfirst.grid
       }
       break
-    
+
     case 'cose':
       layoutOptions = {
         ...layoutOptions,
@@ -1119,9 +1076,9 @@ function applyLayout() {
       }
       break
   }
-  
+
   const layout = cy.layout(layoutOptions)
-  
+
   // 布局完成后保存快照并重新渲染
   layout.on('layoutstop', () => {
     saveLayoutSnapshot(layoutName)
@@ -1131,7 +1088,7 @@ function applyLayout() {
       forceRerender()
     }, 100)
   })
-  
+
   layout.run()
 }
 
@@ -1146,10 +1103,10 @@ function clearGraph() {
 // 执行命令
 function executeCommand(command: string) {
   if (!commandExecutor || !terminalRef.value) return
-  
+
   // 执行命令
   const result = commandExecutor.execute(command)
-  
+
   // 输出结果到终端
   terminalRef.value.writeOutput(
     result.message,
@@ -1160,13 +1117,13 @@ function executeCommand(command: string) {
 // 强制重新渲染所有边的样式
 function forceRerender() {
   if (!cy) return
-  
+
   console.log('Force rerendering edges...')
-  
+
   // 遍历所有边，强制更新样式
   cy.edges().forEach(edge => {
     const data = edge.data()
-    
+
     // 确保所有样式属性都有值
     const color = data.color || '#666'
     const width = data.width || 2
@@ -1176,7 +1133,7 @@ function forceRerender() {
     const opacity = data.opacity !== undefined ? data.opacity : 1
     const label = data.label || ''
     const labelColor = data.labelColor || '#666'
-    
+
     // 直接设置样式（包括标签）
     edge.style({
       'width': width,
@@ -1195,22 +1152,22 @@ function forceRerender() {
       'text-border-color': labelColor,
       'text-border-opacity': 0.8
     })
-    
+
     console.log(`Rerendered edge ${data.id}:`, {
       color, width, lineStyle, arrowShape, label
     })
   })
-  
+
   // 强制重绘
   cy.style().update()
-  
+
   console.log(`Rerendered ${cy.edges().length} edges`)
 }
 
 // Tooltip 相关函数
 function showTooltip(elementId: string, elementType: 'node' | 'edge', event: any) {
   clearTimeout(tooltipHideTimer)
-  
+
   tooltip.value = {
     visible: true,
     elementId,
@@ -1228,14 +1185,14 @@ function hideTooltip() {
 
 function focusNode(nodeId: string) {
   if (!cy) return
-  
+
   const node = cy.$id(nodeId)
   if (node.length === 0) return
-  
+
   // 高亮节点
   cy.elements().removeClass('highlighted')
   node.addClass('highlighted')
-  
+
   // 聚焦到节点
   cy.animate({
     center: { eles: node },
@@ -1243,16 +1200,16 @@ function focusNode(nodeId: string) {
   }, {
     duration: 500
   })
-  
+
   selectedNodeId.value = nodeId
 }
 
 // 应用边样式到所有边
 function applyEdgeStyle() {
   if (!cy) return
-  
+
   const style = defaultEdgeStyle.value
-  
+
   cy.style()
     .selector('edge')
     .style({
@@ -1283,12 +1240,12 @@ function resetEdgeStyle() {
 // 应用样式到选中的边
 function applyToSelectedEdge() {
   if (!cy || !selectedEdgeId.value) return
-  
+
   const edge = cy.getElementById(selectedEdgeId.value)
   if (edge.length === 0) return
-  
+
   const style = defaultEdgeStyle.value
-  
+
   edge.style({
     'width': style.width,
     'line-color': style.color,
@@ -1336,7 +1293,7 @@ function getLabelColorByWeight(weight: number): string {
 // 添加节点
 function addNode(id: string, label: string, color: string = '#4CAF50') {
   if (!cy) return
-  
+
   const existingNode = cy.getElementById(id)
   if (existingNode.length > 0) {
     console.warn(`Node ${id} already exists`)
@@ -1345,16 +1302,16 @@ function addNode(id: string, label: string, color: string = '#4CAF50') {
 
   cy.add({ data: { id, label, color } })
   updateStats()
-  
+
   pluginManager.getEventBus().emit('graph:nodeAdded', { id, label, color })
 }
 
 // 添加边（支持自定义样式）
 function addEdge(
-  id: string, 
-  source: string, 
-  target: string, 
-  label?: string, 
+  id: string,
+  source: string,
+  target: string,
+  label?: string,
   options?: {
     color?: string
     width?: number
@@ -1366,7 +1323,7 @@ function addEdge(
   }
 ) {
   if (!cy) return
-  
+
   const existingEdge = cy.getElementById(id)
   if (existingEdge.length > 0) {
     console.warn(`Edge ${id} already exists`)
@@ -1394,7 +1351,7 @@ function addEdge(
 
   cy.add({ data: edgeData })
   updateStats()
-  
+
   pluginManager.getEventBus().emit('graph:edgeAdded', edgeData)
 }
 
@@ -1441,25 +1398,25 @@ function handleDataPacket(packet: any) {
         addNode(packet.id, packet.label || packet.id, packet.color || '#4CAF50')
       }
       break
-    
+
     case 'addEdge':
       if (packet.id && packet.source && packet.target) {
         addEdge(packet.id, packet.source, packet.target, packet.label, packet.color || '#666')
       }
       break
-    
+
     case 'highlight':
       if (packet.nodeId) {
         highlightNode(packet.nodeId)
       }
       break
-    
+
     case 'tempHighlight':
       if (packet.nodeId) {
         tempHighlightNode(packet.nodeId, packet.duration || 2000)
       }
       break
-    
+
     case 'highlightEdge':
       if (packet.edgeId) {
         highlightEdge(packet.edgeId)
@@ -1493,29 +1450,29 @@ const toggleSocketAutoLayout = () => {
 // 生命周期
 onMounted(() => {
   initCytoscape()
-  
+
   // 更新 Socket Handler 的 Cytoscape 引用
   if (cy) {
     cyRef.value = cy
     updateCytoscape(cy)
   }
-  
+
   // 监听数据包
   const eventBus = pluginManager.getEventBus()
   eventBus.on('data:packet', handleDataPacket)
-  
+
   // 初始化命令执行器
   commandExecutor = new CommandExecutor({
     cy: cyRef.value,
     eventBus
   })
-  
+
   // 监听命令执行器的事件
   eventBus.on('debugger:createVertex', (data: { name: string; type: string }) => {
     console.log('Creating vertex:', data)
     addNode(data.name, data.name, getColorByType(data.type))
   })
-  
+
   eventBus.on('debugger:deleteVertex', (data: { name: string }) => {
     console.log('Deleting vertex:', data)
     if (!cy) return
@@ -1525,7 +1482,7 @@ onMounted(() => {
       updateStats()
     }
   })
-  
+
   eventBus.on('debugger:createEdge', (data: { source: string; target: string; edgeType: string; weight?: number }) => {
     console.log('Creating edge:', data)
     const weight = data.weight || 1
@@ -1540,7 +1497,7 @@ onMounted(() => {
       }
     )
   })
-  
+
   eventBus.on('debugger:deleteEdge', (data: { source: string; target: string }) => {
     console.log('Deleting edge:', data)
     if (!cy) return
@@ -1552,12 +1509,12 @@ onMounted(() => {
       updateStats()
     }
   })
-  
+
   eventBus.on('debugger:clear', () => {
     console.log('Clearing graph')
     clearGraph()
   })
-  
+
   // 键盘快捷键：Ctrl+` 切换命令面板
   const handleKeyDown = (e: KeyboardEvent) => {
     if (e.ctrlKey && e.key === '`') {
@@ -1571,26 +1528,26 @@ onMounted(() => {
     }
   }
   window.addEventListener('keydown', handleKeyDown)
-  
+
   // 清理
   onUnmounted(() => {
     window.removeEventListener('keydown', handleKeyDown)
   })
-  
+
   // 监听侧边栏的聚焦事件
   eventBus.on('graph:focusNode', (nodeId: string) => {
     focusNode(nodeId)
   })
-  
+
   eventBus.on('graph:focusEdge', (edgeId: string) => {
     if (!cy) return
     const edge = cy.$id(edgeId)
     if (edge.length === 0) return
-    
+
     // 高亮边
     cy.elements().removeClass('highlighted')
     edge.addClass('highlighted')
-    
+
     // 聚焦到边（聚焦到边的中点）
     cy.animate({
       center: { eles: edge },
@@ -1599,25 +1556,25 @@ onMounted(() => {
       duration: 500
     })
   })
-  
+
   // 处理节点详细信息请求
   eventBus.on('graph:requestNodeDetails', (nodeId: string) => {
     if (!cy) return
-    
+
     const node = cy.$id(nodeId)
     if (node.length === 0) return
-    
+
     // 获取父类
     const parentEdges = cy.edges(`[source = "${nodeId}"][edgeType = "inheritance"]`)
     const parent = parentEdges.length > 0 ? parentEdges[0].data('target') : null
-    
+
     // 获取子类
     const childEdges = cy.edges(`[target = "${nodeId}"][edgeType = "inheritance"]`)
     const children: string[] = []
     childEdges.forEach(edge => {
       children.push(edge.data('source'))
     })
-    
+
     // 获取扩展
     const extensionEdges = cy.edges(`[source = "${nodeId}"][edgeType = "extension"]`)
     const extensions: Array<{ name: string; type: string }> = []
@@ -1627,7 +1584,7 @@ onMounted(() => {
         type: edge.data('extensionType') || 'unknown'
       })
     })
-    
+
     // 获取被扩展
     const extendedByEdges = cy.edges(`[target = "${nodeId}"][edgeType = "extension"]`)
     const extendedBy: Array<{ name: string; type: string }> = []
@@ -1637,7 +1594,7 @@ onMounted(() => {
         type: edge.data('extensionType') || 'unknown'
       })
     })
-    
+
     // 获取接口实现
     const interfaceEdges = cy.edges(`[source = "${nodeId}"][edgeType = "implementation"]`)
     const implementsList: Array<{ name: string; type: string }> = []
@@ -1647,7 +1604,7 @@ onMounted(() => {
         type: edge.data('implementationType') || 'unknown'
       })
     })
-    
+
     // 获取被实现
     const implementedByEdges = cy.edges(`[target = "${nodeId}"][edgeType = "implementation"]`)
     const implementedByList: Array<{ name: string; type: string }> = []
@@ -1657,7 +1614,7 @@ onMounted(() => {
         type: edge.data('implementationType') || 'unknown'
       })
     })
-    
+
     // 发送响应
     eventBus.emit('graph:nodeDetailsResponse', {
       id: nodeId,
@@ -1669,12 +1626,12 @@ onMounted(() => {
       implementedBy: implementedByList
     })
   })
-  
+
   // 监听边渲染刷新事件
   eventBus.on('graph:refreshEdges', () => {
     forceRerender()
   })
-  
+
   // 监听自动布局事件
   eventBus.on('graph:autoLayout', () => {
     // 只在自动布局开启时执行
@@ -1683,12 +1640,12 @@ onMounted(() => {
       runSocketLayout()
     }
   })
-  
+
   // 监听显示布局配置对话框事件
   eventBus.on('graph:showLayoutConfig', () => {
     showLayoutConfigDialog.value = true
   })
-  
+
   // 监听应用布局事件
   eventBus.on('graph:applyLayout', (layoutName: string) => {
     selectedLayout.value = layoutName
@@ -1707,7 +1664,7 @@ watch(cyRef, (newCy) => {
 onUnmounted(() => {
   const eventBus = pluginManager.getEventBus()
   eventBus.off('data:packet', handleDataPacket)
-  
+
   if (cy) {
     cy.destroy()
   }
@@ -2073,6 +2030,7 @@ defineExpose({
   from {
     transform: translateY(100%);
   }
+
   to {
     transform: translateY(0);
   }

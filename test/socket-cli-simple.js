@@ -7,7 +7,7 @@ import net from 'net'
 import readline from 'readline'
 
 const HOST = 'localhost'
-const PORT = 8080
+const PORT = 8080;
 
 let client = null
 let connected = false
@@ -49,7 +49,7 @@ function connect() {
   }
 
   console.log(`🔌 Connecting to ${HOST}:${PORT}...`)
-  
+
   client = net.createConnection({ host: HOST, port: PORT }, () => {
     connected = true
     console.log('✅ Connected!')
@@ -133,7 +133,7 @@ Examples:
 
 rl.on('line', (line) => {
   const input = line.trim()
-  
+
   if (!input) {
     rl.prompt()
     return

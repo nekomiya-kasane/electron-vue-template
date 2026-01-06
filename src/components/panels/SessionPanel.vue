@@ -6,13 +6,8 @@
     </div>
 
     <div class="session-list">
-      <div 
-        v-for="session in sessions" 
-        :key="session.id"
-        class="session-item"
-        :class="{ active: session.id === activeSessionId }"
-        @click="selectSession(session.id)"
-      >
+      <div v-for="session in sessions" :key="session.id" class="session-item"
+        :class="{ active: session.id === activeSessionId }" @click="selectSession(session.id)">
         <div class="session-icon">📊</div>
         <div class="session-info">
           <div class="session-name">{{ session.name }}</div>
@@ -22,12 +17,8 @@
           </div>
           <div class="session-time">{{ formatTime(session.createdAt) }}</div>
         </div>
-        <button 
-          @click.stop="deleteSession(session.id)" 
-          class="btn-delete"
-          title="删除会话"
-        >
-          ×
+        <button @click.stop="deleteSession(session.id)" class="btn-delete" title="删除会话">
+
         </button>
       </div>
     </div>
@@ -42,7 +33,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { pluginManager } from '@/core/plugin'
+import { pluginManager } from '../../core/plugin'
 
 interface Session {
   id: string
@@ -79,7 +70,7 @@ function createNewSession() {
 function selectSession(id: string) {
   activeSessionId.value = id
   const session = sessions.value.find(s => s.id === id)
-  
+
   if (session) {
     const eventBus = pluginManager.getEventBus()
     eventBus.emit('session:selected', session)
@@ -91,7 +82,7 @@ function deleteSession(id: string) {
   const index = sessions.value.findIndex(s => s.id === id)
   if (index !== -1) {
     sessions.value.splice(index, 1)
-    
+
     if (activeSessionId.value === id) {
       activeSessionId.value = sessions.value[0]?.id || null
     }

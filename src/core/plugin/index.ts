@@ -11,4 +11,4 @@ export * from './EventEmitter'
 
 // Export both old and new plugin managers for migration
 export { pluginManager } from './PluginManager'
-export { pluginManager as pluginManagerV2 } from './PluginManagerV2'
+// export { pluginManager as pluginManagerV2 } from './PluginManagerV2'
