@@ -192,7 +192,8 @@ import GraphTooltip from './GraphTooltip.vue'
 import XTerminal from '../common/XTerminal.vue'
 import LayoutConfigDialog from './LayoutConfigDialog.vue'
 import { CommandExecutor } from '../../utils/commandExecutor'
-
+import { useSessionStore } from '../../stores/session'
+const sessionStore = useSessionStore()
 // 注册布局插件
 cytoscape.use(dagre)
 cytoscape.use(cola)
@@ -773,6 +774,32 @@ function updateStats() {
   edgeCount.value = cy.edges().length
 }
 
+// 自动保存当前会话的图数据
+function autoSaveCurrentSession(targetId?: string) {
+  console.log('🐞 [DEBUG] 尝试保存。传入ID:', targetId, 'Store当前ID:', sessionStore.activeSessionId)
+  if (!cy) return;
+
+  // 1. 优先用传进来的 targetId（这是 SessionPanel 发过来的“旧ID”）
+  // 2. 如果没传，才去取当前 store 里的 ID（用于自动保存等场景）
+  const idToSave = targetId || sessionStore.activeSessionId;
+
+  if (!idToSave) return;
+
+  console.log(`[GraphView] 正在保存会话数据到: ${idToSave}`);
+
+  // 获取当前画布上的数据（此时画布还没被清空，是旧图）
+  const nodes = cy.nodes().map(n => n.json());
+  const edges = cy.edges().map(e => e.json());
+  //保存当前缩放数据
+  const viewport = {
+    zoom: cy.zoom(),
+    pan: cy.pan()
+  };
+
+  // 强制存入计算出的 idToSave
+  sessionStore.saveGraphData(idToSave, nodes, edges, viewport);
+}
+
 // 更新缩放级别
 function updateZoomLevel() {
   if (!cy) return
@@ -1098,6 +1125,7 @@ function clearGraph() {
   selectedNodeId.value = null
   selectedEdgeId.value = null
   updateStats()
+  autoSaveCurrentSession()  // 自动保存
 }
 
 // 执行命令
@@ -1302,6 +1330,7 @@ function addNode(id: string, label: string, color: string = '#4CAF50') {
 
   cy.add({ data: { id, label, color } })
   updateStats()
+  autoSaveCurrentSession()  // 自动保存
 
   pluginManager.getEventBus().emit('graph:nodeAdded', { id, label, color })
 }
@@ -1351,6 +1380,7 @@ function addEdge(
 
   cy.add({ data: edgeData })
   updateStats()
+  autoSaveCurrentSession()  // 自动保存
 
   pluginManager.getEventBus().emit('graph:edgeAdded', edgeData)
 }
@@ -1651,6 +1681,66 @@ onMounted(() => {
     selectedLayout.value = layoutName
     layoutConfig.value.layoutName = layoutName
     applyLayout()
+  })
+
+  // ===== 会话管理相关事件 =====
+
+  // 监听保存当前会话数据请求
+  eventBus.on('session:save-current', (sessionId: string) => {
+    // 1. 安全检查
+    if (!cy) return
+
+    console.log('[GraphView] 收到保存请求，ID:', sessionId)
+
+    // 2. 直接调用你写好的那个函数！
+    // (不要在这里手写 saveGraphData，也不要用 require)
+    autoSaveCurrentSession(sessionId)
+  })
+
+  // 监听会话切换事件
+  eventBus.on('session:selected', (session: any) => {
+    if (!cy) return
+
+    console.log('[GraphView] Switching to session:', session.name)
+
+    // 1. 清空当前画布
+    cy.elements().remove()
+
+    // 2. 获取数据
+    const graphData = sessionStore.getGraphData(session.id) as any
+
+    if (graphData && (graphData.nodes.length > 0 || graphData.edges.length > 0)) {
+      // 3. 加载节点和边
+      cy.add(graphData.nodes)
+      cy.add(graphData.edges)
+
+      console.log(`[GraphView] 已恢复数据: 节点${graphData.nodes.length}, 边${graphData.edges.length}`)
+
+      // --- 👇 核心修改开始 👇 ---
+
+      // 4. 恢复位置和视角逻辑
+      // 先告诉 cytoscape 使用节点自带的坐标 (preset)
+      cy.layout({ name: 'preset' }).run()
+
+      // 5. 判断是否保存过“摄像机位置” (viewport)
+      if (graphData.viewport) {
+        console.log('[GraphView] 📷 恢复上次的缩放位置')
+        // 恢复缩放比例
+        cy.zoom(graphData.viewport.zoom)
+        // 恢复平移位置
+        cy.pan(graphData.viewport.pan)
+      } else {
+        console.log('[GraphView]  无位置信息，执行自动适配')
+        // 如果没保存过视角（比如旧数据），则自动充满屏幕
+        cy.zoom(1)   // 强制设为 1.0 (100%)
+      }
+    } else {
+      console.log('[GraphView] 新会话或空会话')
+      cy.reset()
+    }
+
+    // 更新统计面板
+    updateStats()
   })
 })
 
